@@ -84,6 +84,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: link the accessibility statement [77f6f97](https://github.com/homelab-alpha/openssl/commit/77f6f9705f79577ada690d9f80d74e199fa1b2da) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: document NO_COLOR support [b045756](https://github.com/homelab-alpha/openssl/commit/b04575693ed0b35ca3fd8cfdbb4df884065106ac) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: update the accessibility statement [5cd80f7](https://github.com/homelab-alpha/openssl/commit/5cd80f7f46a17c1534b0c498cb2a35d5f7d92112) by [@homelab-alpha](https://github.com/homelab-alpha)
+- chore(renovate): ignore bot and owner commits [15622a3](https://github.com/homelab-alpha/openssl/commit/15622a381f70288d1aa77721f3469fae11056883) by [@homelab-alpha](https://github.com/homelab-alpha)
+- ci(release): tag version commit, fix mentions [f8840f7](https://github.com/homelab-alpha/openssl/commit/f8840f7474bdb91f015beca242bfc95f815bc3c5) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs(policy): fix timeout-minutes indentation [47d50e4](https://github.com/homelab-alpha/openssl/commit/47d50e41d1e1868235343cad3814ef5a35d3f11c) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
