@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - feat(github): add accessibility checks [c2a3016](https://github.com/homelab-alpha/openssl/commit/c2a301621cc0e2ba17c26769579f7bfb97571bb6) by [@homelab-alpha](https://github.com/homelab-alpha)
 - feat(scripts): support NO_COLOR [69cf6d1](https://github.com/homelab-alpha/openssl/commit/69cf6d11f6114362f46d2af74d6182340dd9116a) by [@homelab-alpha](https://github.com/homelab-alpha)
 - feat(ci): add yearly copyright year update [05cf561](https://github.com/homelab-alpha/openssl/commit/05cf5617b0bec6a0be3213ac8085604ad9179b42) by [@homelab-alpha](https://github.com/homelab-alpha)
+- feat(release): add hotfix, coldfix and breaking [3b72f03](https://github.com/homelab-alpha/openssl/commit/3b72f039094863094eb684338650f6796ccda3fe) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Changed
 
