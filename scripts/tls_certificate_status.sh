@@ -109,7 +109,11 @@ parse_arguments() {
   done
 }
 
-# Function to convert a calendar date to days since 1970-01-01
+# Function to convert a calendar date to days since 1970-01-01, with the
+# days_from_civil algorithm of Howard Hinnant. The year starts in March, so the
+# leap day is the last day of a year. era is a 400-year cycle (146097 days),
+# yoe the year in that cycle, doy the day in the year, and doe the day in the
+# cycle. 719468 is the number of days from 0000-03-01 to 1970-01-01.
 days_from_civil() {
   local y=$1 m=$2 d=$3 era yoe doy doe
   ((m <= 2)) && ((y--))
