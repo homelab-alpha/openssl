@@ -225,6 +225,8 @@ build_name_constraints() {
       [[ "$prefix" =~ ^(0|[1-9][0-9]?)$ ]] || return 1
       ((prefix <= 32)) || return 1
       number=$(ipv4_to_number "${value%/*}") || return 1
+      # The netmask has the first <prefix> bits set; the network address keeps
+      # only those bits of the given address.
       mask=$(((0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF))
       result+=", permitted;IP:$(number_to_ipv4 "$((number & mask))")/$(number_to_ipv4 "$mask")"
       ;;
@@ -290,6 +292,8 @@ acquire_lock() {
     print_warning "flock is not installed, so overlapping runs are not prevented."
     return 0
   fi
+  # File descriptor 9 stays open until the script exits, so the lock is held
+  # until then.
   exec 9>"$base_dir/.renew.lock"
   if [[ "$wait" -gt 0 ]]; then
     flock -w "$wait" 9 && return 0
@@ -339,6 +343,8 @@ install_files() {
 # database (index.txt). OpenSSL cannot load a database with such entries while
 # unique_subject is "yes".
 database_is_unique() {
+  # Fields are separated by tabs: status, expiry, revocation, serial, file, and
+  # the subject as the last field.
   [[ -z "$(awk -F'\t' '$1 == "V" { if (seen[$NF]++) print $NF }' "$1")" ]]
 }
 
@@ -349,6 +355,8 @@ entry_has_status() {
   [[ -f "$2" ]] || return 1
   serial=$(openssl x509 -in "$3" -noout -serial 2>/dev/null) || return 1
   awk -F'\t' -v s="${serial#serial=}" -v want="$1" '
+    # Compare serials in uppercase without leading zeros, so a difference in
+    # case or padding does not matter.
     function norm(x) { x = toupper(x); sub(/^0+/, "", x); return x }
     $1 == want && norm($4) == norm(s) { found = 1 }
     END { exit !found }' "$2"

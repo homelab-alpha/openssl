@@ -27,7 +27,7 @@
 #                   A space after a comma is allowed, with or without the
 #                   quotes. Can be repeated. Without this option there is no
 #                   limit.
-#  --replace       Create the authority again when it exists. The old key and
+#  --replace        Create the authority again when it exists. The old key and
 #                   certificate are copied to the archive, and the old
 #                   database entry is marked as superseded. Without this
 #                   option an existing authority is never changed.
@@ -63,7 +63,8 @@ set -Eeuo pipefail
 # shellcheck source=scripts/lib/common.sh
 source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../lib/common.sh"
 
-# Function to remove the temporary folder. It runs from the EXIT trap.
+# Function to clean up when the script exits (EXIT trap): revoke a certificate
+# that was issued but not put in place, and remove the temporary folder.
 # shellcheck disable=SC2329
 cleanup() {
   # A certificate that was issued but not put in place must not stay valid in

@@ -26,9 +26,9 @@
 #                   A space after a comma is allowed, with or without the
 #                   quotes. Can be repeated. Without this option there is no
 #                   limit.
-#  --replace       Create the trusted identity again when it exists. The old key
-#                   and certificate are copied to the archive. Without this
-#                   option an existing trusted identity is never changed.
+#  --replace        Create the trusted identity again when it exists. The old
+#                   key and certificate are copied to the archive. Without
+#                   this option an existing trusted identity is never changed.
 #  --yes            Used with --replace. Do not ask for confirmation.
 #  -h, --help       Show this help.
 #
@@ -200,11 +200,10 @@ fi
 TLS_KEY_PASSPHRASE="$key_passphrase" openssl req -new -x509 -sha384 -config "$sign_config" -extensions v3_ca \
   -key "$new_key" ${pass_options[@]+"${pass_options[@]}"} -days 10956 -out "$new_cert"
 
-# Perform certificate verifications
+# Verify the self-signed certificate, the private key, and that they match
 print_section_header "Verify Certificate"
 openssl verify -CAfile "$new_cert" "$new_cert"
 
-# Check Private Key.
 print_section_header "Check Private Key"
 TLS_KEY_PASSPHRASE="$key_passphrase" openssl pkey -in "$new_key" ${pass_options[@]+"${pass_options[@]}"} -noout -check
 if [[ "$(openssl x509 -in "$new_cert" -noout -pubkey)" != \
@@ -214,7 +213,6 @@ if [[ "$(openssl x509 -in "$new_cert" -noout -pubkey)" != \
 fi
 echo "The certificate matches the private key."
 
-# Check Certificate.
 print_section_header "Check Certificate"
 openssl x509 -in "$new_cert" -text -noout
 

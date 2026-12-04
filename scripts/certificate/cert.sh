@@ -64,7 +64,7 @@
 # - The script waits up to two minutes for another certificate script, a
 #   renewal, or a revocation that uses the database.
 
-# Stop script on error
+# Stop on an error, an unset variable, or a failed command in a pipeline
 set -Eeuo pipefail
 
 # shellcheck source=scripts/lib/common.sh
@@ -93,7 +93,8 @@ build_ip_san() {
   printf '%s' "$san"
 }
 
-# Function to remove the temporary folder. It runs from the EXIT trap.
+# Function to clean up when the script exits (EXIT trap): revoke a certificate
+# that was issued but not put in place, and remove the temporary folder.
 # shellcheck disable=SC2329
 cleanup() {
   # A certificate that was issued but not put in place must not stay valid in
@@ -111,7 +112,7 @@ cleanup() {
   fi
 }
 
-# Certificate information
+# Options and state of the run
 algo=""
 role=""
 fqdn=""
@@ -326,6 +327,8 @@ acquire_lock 2 120 "Another certificate script is still running. Try again later
 
 # Only valid entries (status V, the first field) count. Revoked and updated
 # (expired) entries do not block a new certificate, just like in openssl ca.
+# The subject is the last field; it matches when it ends with /CN=<fqdn> or has
+# /CN=<fqdn>/ inside.
 cn_exists=false
 if awk -F'\t' -v cn="/CN=${fqdn}" '
   $1 == "V" && (substr($NF, length($NF) - length(cn) + 1) == cn || index($NF, cn "/")) { found = 1 }
@@ -333,7 +336,7 @@ if awk -F'\t' -v cn="/CN=${fqdn}" '
   cn_exists=true
 fi
 
-# If unique_subject is enabled and Certificate exists, display an error and exit
+# With unique_subject, OpenSSL refuses a second valid certificate for the name
 if unique_subject_enabled "$db_dir/index.txt.attr" && [[ "$cn_exists" == "true" ]]; then
   print_error "unique_subject is enabled and a valid certificate with Common Name ${fqdn} already exists in index.txt."
   echo "Renew it with renew_tls_certificates.sh, or revoke it with revoke_tls_certificates.sh, and try again." >&2
@@ -374,7 +377,8 @@ if [[ "$reuse_key" == "true" && ! -f "$key_file" ]]; then
   exit 2
 fi
 if [[ "$reuse_key" == "true" ]]; then
-  # The key type must be the one that this script creates
+  # The key type must be the one that this script creates. The text output of
+  # an RSA key has a modulus, that of an EC key the OID of its curve.
   key_marker="modulus:"
   [[ "$algo" == "rsa" ]] || key_marker="ASN1 OID:"
   if ! openssl pkey -in "$key_file" -noout -text 2>/dev/null | grep -q "^${key_marker}"; then
@@ -410,6 +414,7 @@ chmod 600 "$new_key"
 
 # Generate Certificate Signing Request (CSR)
 print_section_header "Generate Certificate Signing Request"
+# SHA-384 matches the P-384 curve of an ECDSA key; RSA keys use SHA-256.
 digest="sha384"
 [[ "$algo" == "ecdsa" ]] || digest="sha256"
 openssl req -new "-$digest" -config "$config_file" "${req_subject[@]}" -key "$new_key" -out "$new_csr"

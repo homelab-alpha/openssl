@@ -18,8 +18,6 @@
 # Without options the script appends the aliases to ~/.bashrc.
 
 # Notes:
-# - Ensure the content to be added is properly formatted to avoid conflicts
-#   with existing aliases.
 # - The script assumes the user has a specific directory structure with
 #   the file ~/openssl/dotfiles/.bash_aliases for aliases.
 
