@@ -90,6 +90,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ci(release): tag version commit, fix mentions [f8840f7](https://github.com/homelab-alpha/openssl/commit/f8840f7474bdb91f015beca242bfc95f815bc3c5) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs(policy): fix timeout-minutes indentation [47d50e4](https://github.com/homelab-alpha/openssl/commit/47d50e41d1e1868235343cad3814ef5a35d3f11c) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: record the Kairos card checks [dd47392](https://github.com/homelab-alpha/openssl/commit/dd47392140af37c166d22967854b3d84c5659736) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: fix spelling and grammar [8445beb](https://github.com/homelab-alpha/openssl/commit/8445bebf26a78844394823f57ba9a50ac6690e3b) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: improve code comments [869259f](https://github.com/homelab-alpha/openssl/commit/869259f392aac247abef362e84b59504de73a12e) by [@homelab-alpha](https://github.com/homelab-alpha)
+- chore: sync code comments from blueprint [a799ab5](https://github.com/homelab-alpha/openssl/commit/a799ab5080cdeeba87db9af9d91a198623d4fca7) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
