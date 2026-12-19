@@ -2,12 +2,12 @@
 
 # Script Name: trusted_id.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 3.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 4.0.0
 
 # Description:
 # This script generates the trusted identity: the self-signed certificate at
-# the top of the chain. It generates an ECDSA key that is encrypted with a
+# the top of the chain. It generates an ML-DSA-87 key that is encrypted with a
 # passphrase, creates the self-signed certificate, verifies it, and checks
 # the private key. The files are put in place after all checks passed. An
 # existing key and certificate are copied to the archive first.
@@ -173,10 +173,9 @@ work_dir=$(umask 077 && mktemp -d "$base_dir/.trusted_id.XXXXXX")
 new_key="$work_dir/key.pem"
 new_cert="$work_dir/cert.pem"
 
-# Generate ECDSA key
-print_section_header "Generate ECDSA key"
-(umask 077 && TLS_KEY_PASSPHRASE="$key_passphrase" openssl genpkey -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-384 -pkeyopt ec_param_enc:named_curve \
+# Generate ML-DSA-87 key (FIPS 204, NIST security category 5)
+print_section_header "Generate ML-DSA-87 key"
+(umask 077 && TLS_KEY_PASSPHRASE="$key_passphrase" openssl genpkey -algorithm ML-DSA-87 \
   ${key_options[@]+"${key_options[@]}"} -out "$new_key")
 
 # Generate the self-signed certificate
@@ -197,7 +196,8 @@ if [[ -n "$name_constraints" ]]; then
   echo "Name constraints: $name_constraints"
 fi
 
-TLS_KEY_PASSPHRASE="$key_passphrase" openssl req -new -x509 -sha384 -config "$sign_config" -extensions v3_ca \
+# ML-DSA signs the message itself, so the command passes no digest option.
+TLS_KEY_PASSPHRASE="$key_passphrase" openssl req -new -x509 -config "$sign_config" -extensions v3_ca \
   -key "$new_key" ${pass_options[@]+"${pass_options[@]}"} -days 10956 -out "$new_cert"
 
 # Verify the self-signed certificate, the private key, and that they match

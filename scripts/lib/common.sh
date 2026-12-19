@@ -2,8 +2,8 @@
 
 # Script Name: common.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 1.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 2.0.0
 
 # Description:
 # Shared functions for the scripts in this repository. This file is not a
@@ -18,6 +18,8 @@
 # - The file sets no shell options and runs no command when it is loaded. It
 #   only sets the state variables of allow_second_entry.
 # - The certificates are for a homelab and for testing.
+# - The scripts need OpenSSL 3.5 or newer for ML-DSA (FIPS 204). require_openssl
+#   checks this.
 
 # Function to print text in cyan color
 print_cyan() {
@@ -56,10 +58,18 @@ show_usage() {
   sed -n "/^# Usage:/,/${until}/p" "$0" | sed '$d' | sed 's/^# \{0,1\}//'
 }
 
-# Function to stop when OpenSSL is not installed
+# Function to stop when OpenSSL is not installed, or when it cannot create
+# ML-DSA keys (OpenSSL 3.5 or newer). The check looks for the algorithm itself,
+# not for a version number, so a build without ML-DSA is also refused.
 require_openssl() {
   if ! command -v openssl >/dev/null 2>&1; then
-    print_error "OpenSSL is not installed. Install it before you run this script."
+    print_error "OpenSSL is not installed. Install OpenSSL 3.5 or newer before you run this script."
+    exit "${1:-1}"
+  fi
+  if ! grep -q 'ML-DSA-87' < <(openssl list -signature-algorithms 2>/dev/null); then
+    local version
+    version=$(openssl version 2>/dev/null) || version="an unknown version"
+    print_error "This OpenSSL ($version) cannot create ML-DSA keys. Install OpenSSL 3.5 or newer."
     exit "${1:-1}"
   fi
 }
