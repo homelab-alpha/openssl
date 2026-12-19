@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- feat(scripts)!: use ML-DSA-87 for the authorities [996f349](https://github.com/homelab-alpha/openssl/commit/996f349f4244932f85236bf8ad55ea979282f921) by [@homelab-alpha](https://github.com/homelab-alpha)
+- feat(scripts)!: issue ML-DSA-65 certificates [50d804e](https://github.com/homelab-alpha/openssl/commit/50d804e9f1dae75f4940ffda702770e400f7b2ea) by [@homelab-alpha](https://github.com/homelab-alpha)
+- refactor(scripts)!: remove the ssl compatibility [fc030d9](https://github.com/homelab-alpha/openssl/commit/fc030d9b13f64d2087669d22ffb413cba2f8ad27) by [@homelab-alpha](https://github.com/homelab-alpha)
+- refactor(scripts)!: remove ~/ssl and its migration [9364382](https://github.com/homelab-alpha/openssl/commit/9364382ec552737a46714fffa7706b8de88586a7) by [@homelab-alpha](https://github.com/homelab-alpha)
+
 ### Added
 
 - Add a brand guide and branding files in `.github/branding/` (logo, icons,
@@ -95,6 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: improve code comments [869259f](https://github.com/homelab-alpha/openssl/commit/869259f392aac247abef362e84b59504de73a12e) by [@homelab-alpha](https://github.com/homelab-alpha)
 - chore: sync code comments from blueprint [a799ab5](https://github.com/homelab-alpha/openssl/commit/a799ab5080cdeeba87db9af9d91a198623d4fca7) by [@homelab-alpha](https://github.com/homelab-alpha)
 - chore(workflow): sync release and changelog [57bdf76](https://github.com/homelab-alpha/openssl/commit/57bdf7616db428d28814cdabed53e2067524f1ac) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: describe the ML-DSA keys and version 1.0.0 [693d1a0](https://github.com/homelab-alpha/openssl/commit/693d1a0bb5d5c580ad3f84cb820389a5b1954f9d) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
