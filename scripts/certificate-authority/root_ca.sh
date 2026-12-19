@@ -2,12 +2,12 @@
 
 # Script Name: root_ca.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 3.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 4.0.0
 
 # Description:
 # This script creates the Root Certificate Authority (CA), signed by the
-# trusted identity. It generates an ECDSA key that is encrypted with a
+# trusted identity. It generates an ML-DSA-87 key that is encrypted with a
 # passphrase, creates the Certificate Signing Request (CSR), issues the
 # certificate, creates the chain bundle, and verifies the result. The files are
 # put in place after all checks passed. An existing key and certificate are
@@ -248,15 +248,15 @@ if [[ "$replacing" == "true" ]]; then
   allow_second_entry "$database.attr"
 fi
 
-# Generate ECDSA key
-print_section_header "Generate ECDSA key"
-(umask 077 && TLS_KEY_PASSPHRASE="$key_passphrase" openssl genpkey -algorithm EC \
-  -pkeyopt ec_paramgen_curve:P-384 -pkeyopt ec_param_enc:named_curve \
+# Generate ML-DSA-87 key (FIPS 204, NIST security category 5)
+print_section_header "Generate ML-DSA-87 key"
+(umask 077 && TLS_KEY_PASSPHRASE="$key_passphrase" openssl genpkey -algorithm ML-DSA-87 \
   ${key_options[@]+"${key_options[@]}"} -out "$new_key")
 
 # Generate Certificate Signing Request (CSR)
 print_section_header "Generate Certificate Signing Request"
-TLS_KEY_PASSPHRASE="$key_passphrase" openssl req -new -sha384 -config "$config_file" \
+# ML-DSA signs the message itself, so the command passes no digest option.
+TLS_KEY_PASSPHRASE="$key_passphrase" openssl req -new -config "$config_file" \
   -key "$new_key" ${pass_options[@]+"${pass_options[@]}"} -out "$new_csr"
 
 # Generate Root Certificate Authority

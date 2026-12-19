@@ -2,8 +2,8 @@
 
 # Script Name: smoke_test.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 1.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 1.1.0
 
 # Description:
 # Integration test for the scripts in scripts/. It runs the whole flow in a
@@ -20,10 +20,11 @@
 # Exit codes:
 #  0  All checks passed.
 #  1  One or more checks failed.
-#  2  Wrong usage, or OpenSSL is not installed.
+#  2  Wrong usage, or OpenSSL 3.5 or newer is not installed.
 
 # Notes:
-# - The test needs Bash, OpenSSL 1.1.1 or newer, and the GNU core utilities.
+# - The test needs Bash, OpenSSL 3.5 or newer (for ML-DSA), and the GNU core
+#   utilities.
 # - The private keys of the test are created in a temporary folder and removed
 #   at the end.
 
@@ -56,6 +57,11 @@ command -v openssl >/dev/null 2>&1 || {
   echo "[ERROR] OpenSSL is not installed." >&2
   exit 2
 }
+grep -q 'ML-DSA-87' < <(openssl list -signature-algorithms 2>/dev/null) || {
+  echo "[ERROR] $(openssl version) cannot create ML-DSA keys. The test needs OpenSSL 3.5 or newer." >&2
+  exit 2
+}
+echo "Using $(openssl version)"
 
 # The whole test runs in a temporary home directory
 test_root="$(mktemp -d)"
@@ -141,6 +147,16 @@ mode_of() {
   stat -c %a "$1"
 }
 
+# The public key algorithm of a certificate, for example ML-DSA-87
+key_algorithm_of() {
+  openssl x509 -in "$1" -noout -text | sed -n '/^ *Public Key Algorithm: */{s///p;q;}'
+}
+
+# The signature algorithm of a certificate, for example ML-DSA-87
+signature_algorithm_of() {
+  openssl x509 -in "$1" -noout -text | sed -n '/^ *Signature Algorithm: */{s///p;q;}'
+}
+
 echo "=== Directory setup ==="
 expect 0 "setup creates the directory structure" bash "$scripts_dir/tls_directory_setup.sh"
 check "private folder has mode 700" test "$(mode_of "$tls/private")" = "700"
@@ -169,6 +185,11 @@ expect 0 "root CA is created" bash "$scripts_dir/certificate-authority/root_ca.s
 check "root CA key is encrypted" grep -q "ENCRYPTED" "$tls/private/root/root_ca.pem"
 expect 0 "intermediate CA is created" bash "$scripts_dir/intermediate-certificate-authority/ca.sh"
 check "intermediate CA key is not encrypted" bash -c "! grep -q ENCRYPTED '$tls/private/intermediate/ca.pem'"
+for authority in root/trusted_id root/root_ca intermediate/ca; do
+  check "${authority#*/} has an ML-DSA-87 key" test "$(key_algorithm_of "$tls/certs/$authority.pem")" = "ML-DSA-87"
+  check "${authority#*/} is signed with ML-DSA-87" \
+    test "$(signature_algorithm_of "$tls/certs/$authority.pem")" = "ML-DSA-87"
+done
 check "root CA is in the database of the trusted identity" test "$(entries_of "$tls/db/trusted_id/index.txt")" = "1"
 check "intermediate CA is in the database of the root CA" test "$(entries_of "$tls/db/root_ca/index.txt")" = "1"
 check "no authority is in the database of the certificates" test "$(entries_of "$tls/db/index.txt")" = "0"
@@ -185,6 +206,8 @@ check "ECDSA server names" test "$(san_of app.example.test)" = \
   "DNS:app.example.test,DNS:www.app.example.test,IPAddress:192.168.1.10,IPAddress:192.168.1.11"
 check "server key has mode 600" test "$(mode_of "$tls/private/certificates/app.example.test.key")" = "600"
 check "HAProxy bundle has mode 600" test "$(mode_of "$tls/certs/certificates/app.example.test_haproxy.pem")" = "600"
+check "ECDSA server certificate is signed with ML-DSA-87" \
+  test "$(signature_algorithm_of "$tls/certs/certificates/app.example.test.pem")" = "ML-DSA-87"
 expect 0 "RSA server certificate" bash "$scripts_dir/certificate/cert_rsa_server.sh" --fqdn rsa.example.test
 expect 0 "wildcard server certificate" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" --fqdn '*.wild.example.test'
 check "wildcard names" test "$(san_of '*.wild.example.test')" = "DNS:*.wild.example.test,DNS:wild.example.test"
