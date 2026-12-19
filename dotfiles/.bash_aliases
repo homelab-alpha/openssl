@@ -19,6 +19,3 @@ alias new-ca="$intermediate_certificate_authority_dir/ca.sh"
 alias new-cert-localhost="$certificate_dir/cert_localhost.sh"
 alias new-cert-server="$certificate_dir/cert_server.sh"
 alias new-cert-client="$certificate_dir/cert_client.sh"
-
-# Deprecated alias (old name). It still works and prints a warning.
-alias new-ssl-directorie-setup="$openssl_script_dir/ssl_directory_setup.sh"

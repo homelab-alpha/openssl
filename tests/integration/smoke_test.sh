@@ -530,19 +530,23 @@ export HOME="$first_home"
 
 echo "=== Old directory name and migration ==="
 # A setup from before the rename: the folder is ~/ssl and the configuration
-# files name it
+# files name it. The scripts no longer use it and point to the migration.
 export HOME="$test_root/home_ssl"
 mkdir -p "$HOME"
 expect 0 "setup for the old directory name" bash "$scripts_dir/tls_directory_setup.sh"
+expect 0 "trusted identity for the old directory" bash "$scripts_dir/certificate-authority/trusted_id.sh"
+expect 0 "root CA for the old directory" bash "$scripts_dir/certificate-authority/root_ca.sh"
+expect 0 "intermediate CA for the old directory" bash "$scripts_dir/intermediate-certificate-authority/ca.sh"
+expect 0 "certificate for the old directory" bash "$scripts_dir/certificate/cert_server.sh" --fqdn old.example.test
 mv "$HOME/tls" "$HOME/ssl"
 sed -i 's#HOME/tls#HOME/ssl#g' "$HOME"/ssl/openssl.cnf/*.cnf
 expect 1 "setup refuses a second directory next to ~/ssl" bash "$scripts_dir/tls_directory_setup.sh"
-expect 0 "trusted identity in ~/ssl" bash "$scripts_dir/certificate-authority/trusted_id.sh"
-expect 0 "root CA in ~/ssl" bash "$scripts_dir/certificate-authority/root_ca.sh"
-expect 0 "intermediate CA in ~/ssl" bash "$scripts_dir/intermediate-certificate-authority/ca.sh"
-expect 0 "certificate in ~/ssl" bash "$scripts_dir/certificate/cert_server.sh" --fqdn old.example.test
-check "the old directory is used" test -f "$HOME/ssl/certs/certificates/old.example.test.pem"
-expect 0 "status in ~/ssl" bash "$scripts_dir/tls_certificate_status.sh"
+expect 2 "certificate script refuses ~/ssl" bash "$scripts_dir/certificate/cert_server.sh" --fqdn new.example.test
+check "the refusal names the migration script" bash -c \
+  "bash '$scripts_dir/certificate/cert_client.sh' --fqdn new.example.test 2>&1 | grep -q 'tls_directory_migrate.sh'"
+expect 3 "status refuses ~/ssl" bash "$scripts_dir/tls_certificate_status.sh"
+expect 1 "verify refuses ~/ssl" bash "$scripts_dir/verify_tls_certificates.sh" old.example.test
+check "nothing was created in ~/ssl" test ! -e "$HOME/ssl/certs/certificates/new.example.test.pem" -a ! -e "$HOME/tls"
 expect 0 "migration dry run" bash "$scripts_dir/tls_directory_migrate.sh" --dry-run
 check "dry run moves nothing" test -d "$HOME/ssl" -a ! -e "$HOME/tls"
 expect 0 "migration" bash "$scripts_dir/tls_directory_migrate.sh"
@@ -565,7 +569,7 @@ expect 3 "status reports a missing value" bash "$scripts_dir/tls_certificate_sta
 expect 2 "revocation reports a missing value" bash "$scripts_dir/revoke_tls_certificates.sh" --reason
 
 echo "=== Old script names ==="
-expect 0 "ssl_certificate_status.sh starts the new script" bash "$scripts_dir/ssl_certificate_status.sh"
+check "the ssl wrappers are removed" bash -c "! ls '$scripts_dir'/ssl_*.sh '$scripts_dir'/*_ssl_*.sh 2>/dev/null | grep -q ."
 
 echo "=== Installer ==="
 expect 0 "installer shows its help" bash "$scripts_dir/tls_dotfiles_installer.sh" --help

@@ -2,8 +2,8 @@
 
 # Script Name: verify_tls_certificates.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 3.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 4.0.0
 
 # Description:
 # This script verifies TLS certificates against their chain of trust:
@@ -50,8 +50,8 @@ if [[ -n "${NO_COLOR:-}" ]]; then
   red="" green="" reset=""
 fi
 
-# Set the base directory. The old name ~/ssl is used while ~/tls does not exist.
-set_base_dir
+# Set the base directory. The script stops while only the old ~/ssl exists.
+set_base_dir 1
 certs_dir="$base_dir/certs"
 
 # Set directories for various components
