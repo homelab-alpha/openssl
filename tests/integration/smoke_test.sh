@@ -200,47 +200,53 @@ expect 2 "trusted identity is not overwritten without --replace" \
   bash "$scripts_dir/certificate-authority/trusted_id.sh"
 
 echo "=== Certificates ==="
-expect 0 "ECDSA server certificate" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 0 "server certificate" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn app.example.test --ip 192.168.1.10, 192.168.1.11
-check "ECDSA server names" test "$(san_of app.example.test)" = \
+check "server names" test "$(san_of app.example.test)" = \
   "DNS:app.example.test,DNS:www.app.example.test,IPAddress:192.168.1.10,IPAddress:192.168.1.11"
 check "server key has mode 600" test "$(mode_of "$tls/private/certificates/app.example.test.key")" = "600"
 check "HAProxy bundle has mode 600" test "$(mode_of "$tls/certs/certificates/app.example.test_haproxy.pem")" = "600"
-check "ECDSA server certificate is signed with ML-DSA-87" \
+check "server certificate has an ML-DSA-65 key" \
+  test "$(key_algorithm_of "$tls/certs/certificates/app.example.test.pem")" = "ML-DSA-65"
+check "server certificate is signed with ML-DSA-87" \
   test "$(signature_algorithm_of "$tls/certs/certificates/app.example.test.pem")" = "ML-DSA-87"
-expect 0 "RSA server certificate" bash "$scripts_dir/certificate/cert_rsa_server.sh" --fqdn rsa.example.test
-expect 0 "wildcard server certificate" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" --fqdn '*.wild.example.test'
+expect 0 "second server certificate" bash "$scripts_dir/certificate/cert_server.sh" --fqdn second.example.test
+expect 0 "wildcard server certificate" bash "$scripts_dir/certificate/cert_server.sh" --fqdn '*.wild.example.test'
 check "wildcard names" test "$(san_of '*.wild.example.test')" = "DNS:*.wild.example.test,DNS:wild.example.test"
-expect 0 "ECDSA client certificate" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" --fqdn client.example.test
+expect 0 "client certificate" bash "$scripts_dir/certificate/cert_client.sh" --fqdn client.example.test
 check "client names" test "$(san_of client.example.test)" = "DNS:client.example.test"
 check "client has no HAProxy bundle" test ! -e "$tls/certs/certificates/client.example.test_haproxy.pem"
-expect 0 "RSA client certificate with --www" bash "$scripts_dir/certificate/cert_rsa_client.sh" \
-  --fqdn rsaclient.example.test --www
-check "client names with --www" test "$(san_of rsaclient.example.test)" = \
-  "DNS:rsaclient.example.test,DNS:www.rsaclient.example.test"
-expect 0 "localhost certificate" bash "$scripts_dir/certificate/cert_ecdsa_localhost.sh" --non-interactive
+check "client certificate has an ML-DSA-65 key" \
+  test "$(key_algorithm_of "$tls/certs/certificates/client.example.test.pem")" = "ML-DSA-65"
+expect 0 "client certificate with --www" bash "$scripts_dir/certificate/cert_client.sh" \
+  --fqdn wwwclient.example.test --www
+check "client names with --www" test "$(san_of wwwclient.example.test)" = \
+  "DNS:wwwclient.example.test,DNS:www.wwwclient.example.test"
+expect 0 "localhost certificate" bash "$scripts_dir/certificate/cert_localhost.sh" --non-interactive
 check "localhost names" test "$(san_of localhost)" = "DNS:localhost,DNS:*.localhost,IPAddress:127.0.0.1"
 check "crlnumber is not changed by the certificate scripts" test "$(cat "$tls/db/crlnumber")" = "1000"
 
 echo "=== Input validation ==="
 key_before=$(sha256sum "$tls/private/certificates/app.example.test.pem")
 expect 2 "existing certificate is refused while unique_subject is yes" \
-  bash "$scripts_dir/certificate/cert_ecdsa_server.sh" --fqdn app.example.test
+  bash "$scripts_dir/certificate/cert_server.sh" --fqdn app.example.test
 check "refused run keeps the existing key" test "$(sha256sum "$tls/private/certificates/app.example.test.pem")" = "$key_before"
-expect 2 "path in --fqdn is refused" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" --fqdn ../../../evil
+expect 2 "path in --fqdn is refused" bash "$scripts_dir/certificate/cert_client.sh" --fqdn ../../../evil
 printf '../../../evil\n' >"$test_root/answer"
 expect 2 "path in the interactive FQDN is refused" bash -c \
-  "bash '$scripts_dir/certificate/cert_ecdsa_client.sh' <'$test_root/answer'"
-expect 2 "empty interactive FQDN is refused" bash "$scripts_dir/certificate/cert_ecdsa_client.sh"
-expect 2 "comma in --fqdn is refused" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" --fqdn 'a.test,DNS:b.test'
-expect 2 "wildcard in the middle is refused" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" --fqdn 'a.*.test'
-expect 2 "invalid IPv4 address is refused" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+  "bash '$scripts_dir/certificate/cert_client.sh' <'$test_root/answer'"
+expect 2 "empty interactive FQDN is refused" bash "$scripts_dir/certificate/cert_client.sh"
+expect 2 "comma in --fqdn is refused" bash "$scripts_dir/certificate/cert_server.sh" --fqdn 'a.test,DNS:b.test'
+expect 2 "wildcard in the middle is refused" bash "$scripts_dir/certificate/cert_server.sh" --fqdn 'a.*.test'
+expect 2 "invalid IPv4 address is refused" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn ip.example.test --ip 192.168.1.256
-expect 2 "--ip is refused for a client" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" \
+expect 2 "--algo is refused" bash "$scripts_dir/certificate/cert.sh" --algo ecdsa --role server \
+  --fqdn algo.example.test
+expect 2 "--ip is refused for a client" bash "$scripts_dir/certificate/cert_client.sh" \
   --fqdn ip.example.test --ip 192.168.1.1
 # A failure after the key was generated must not leave or change a key
 mv "$tls/newcerts" "$tls/newcerts.moved"
-expect 1 "failed issuance exits with an error" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 1 "failed issuance exits with an error" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn atomic.example.test
 mv "$tls/newcerts.moved" "$tls/newcerts"
 check "failed issuance leaves no key" test ! -e "$tls/private/certificates/atomic.example.test.pem"
@@ -256,25 +262,25 @@ real_openssl=$(command -v openssl)
 printf '#!/bin/bash\n[[ "$1" != "verify" ]] || exit 1\nexec "%s" "$@"\n' "$real_openssl" >"$test_root/shim/openssl"
 chmod +x "$test_root/shim/openssl"
 expect 1 "failure after the certificate was issued" env PATH="$test_root/shim:$PATH" \
-  bash "$scripts_dir/certificate/cert_ecdsa_client.sh" --fqdn late.example.test
+  bash "$scripts_dir/certificate/cert_client.sh" --fqdn late.example.test
 check "late failure leaves no key" test ! -e "$tls/private/certificates/late.example.test.pem"
 check "late failure leaves no staged file" bash -c "! find '$tls' -name '*.new.*' | grep -q ."
 check "late failure revokes the unused entry" bash -c \
   "grep 'CN=late.example.test' '$tls/db/index.txt' | grep -q '^R' && ! grep 'CN=late.example.test' '$tls/db/index.txt' | grep -q '^V'"
-expect 0 "next run after a late failure is not blocked" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" \
+expect 0 "next run after a late failure is not blocked" bash "$scripts_dir/certificate/cert_client.sh" \
   --fqdn late.example.test
 
 # Without --fqdn the script asks for the FQDN only, and the Common Name follows it
-expect 0 "interactive mode" bash -c "printf 'asked.example.test\n\nother.example.test\n' | bash '$scripts_dir/certificate/cert_ecdsa_server.sh'"
+expect 0 "interactive mode" bash -c "printf 'asked.example.test\n\nother.example.test\n' | bash '$scripts_dir/certificate/cert_server.sh'"
 check "interactive mode sets the Common Name to the FQDN" bash -c \
   "openssl x509 -in '$tls/certs/certificates/asked.example.test.pem' -noout -subject | grep -q 'CN *= *asked.example.test$'"
 expect 2 "interactive mode refuses a second certificate for the FQDN" bash -c \
-  "printf 'asked.example.test\n\n' | bash '$scripts_dir/certificate/cert_ecdsa_server.sh'"
+  "printf 'asked.example.test\n\n' | bash '$scripts_dir/certificate/cert_server.sh'"
 
 # Scripts that run at the same time must not lose a database entry
 entries_before=$(entries_of "$tls/db/index.txt")
 for n in 1 2 3 4; do
-  bash "$scripts_dir/certificate/cert_ecdsa_client.sh" --fqdn "parallel$n.example.test" >/dev/null 2>&1 &
+  bash "$scripts_dir/certificate/cert_client.sh" --fqdn "parallel$n.example.test" >/dev/null 2>&1 &
 done
 wait
 check "parallel runs keep every database entry" test "$(entries_of "$tls/db/index.txt")" = "$((entries_before + 4))"
@@ -308,16 +314,21 @@ expect 1 "verify fails for an unknown certificate" bash "$scripts_dir/verify_tls
 expect 2 "verify rejects an unknown option" bash "$scripts_dir/verify_tls_certificates.sh" --unknown
 
 echo "=== Revocation and CRL ==="
-expect 0 "revoke a certificate" bash "$scripts_dir/revoke_tls_certificates.sh" --yes rsa.example.test
+expect 0 "revoke a certificate" bash "$scripts_dir/revoke_tls_certificates.sh" --yes second.example.test
 first_crl=$(crl_number)
-expect 2 "--reuse-key refuses a key of another type" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
-  --fqdn rsa.example.test --reuse-key
+# An ECDSA key of an older version cannot be reused
+second_key="$tls/private/certificates/second.example.test.pem"
+cp -p "$second_key" "$test_root/second.keep"
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out "$second_key" >/dev/null 2>&1
+expect 2 "--reuse-key refuses a key of another type" bash "$scripts_dir/certificate/cert_server.sh" \
+  --fqdn second.example.test --reuse-key
 check "--reuse-key names the key type" bash -c \
-  "bash '$scripts_dir/certificate/cert_ecdsa_server.sh' --fqdn rsa.example.test --reuse-key 2>&1 | grep -q 'is not an ECDSA key'"
-rsa_key_before=$(sha256sum "$tls/private/certificates/rsa.example.test.pem")
-expect 0 "new certificate after a revocation, with the same key" bash "$scripts_dir/certificate/cert_rsa_server.sh" \
-  --fqdn rsa.example.test --reuse-key
-check "--reuse-key keeps the key" test "$(sha256sum "$tls/private/certificates/rsa.example.test.pem")" = "$rsa_key_before"
+  "bash '$scripts_dir/certificate/cert_server.sh' --fqdn second.example.test --reuse-key 2>&1 | grep -q 'is not an ML-DSA-65 key'"
+cp -p "$test_root/second.keep" "$second_key"
+second_key_before=$(sha256sum "$second_key")
+expect 0 "new certificate after a revocation, with the same key" bash "$scripts_dir/certificate/cert_server.sh" \
+  --fqdn second.example.test --reuse-key
+check "--reuse-key keeps the key" test "$(sha256sum "$second_key")" = "$second_key_before"
 expect 0 "generate a second CRL" bash "$scripts_dir/revoke_tls_certificates.sh" --crl-only
 check "CRL number increases" test "$(crl_number)" -gt "$first_crl"
 
@@ -328,8 +339,29 @@ expect 0 "renew a server certificate" bash "$scripts_dir/renew_tls_certificates.
 check "renewal issues a new serial number" test \
   "$(openssl x509 -in "$tls/certs/certificates/app.example.test.pem" -noout -serial)" != "$serial_before"
 check "renewal keeps the names" test "$(san_of app.example.test)" = "$san_before"
-expect 0 "renew a client certificate with www" bash "$scripts_dir/renew_tls_certificates.sh" --yes rsaclient.example.test
+expect 0 "renew a client certificate with www" bash "$scripts_dir/renew_tls_certificates.sh" --yes wwwclient.example.test
 expect 0 "renew localhost with the same key" bash "$scripts_dir/renew_tls_certificates.sh" --yes --reuse-key localhost
+# A certificate with an ECDSA key of an older version is renewed with an
+# ML-DSA-65 key
+legacy="ecdsa.example.test"
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out "$test_root/legacy.key" >/dev/null 2>&1
+openssl req -new -config "$tls/openssl.cnf/cert.cnf" -key "$test_root/legacy.key" -subj "/CN=$legacy" \
+  -out "$test_root/legacy.csr" >/dev/null 2>&1
+printf '%s\n' "subjectAltName = DNS:$legacy, DNS:www.$legacy" "basicConstraints = critical, CA:FALSE" \
+  "keyUsage = critical, digitalSignature" "extendedKeyUsage = serverAuth" >"$test_root/legacy.ext"
+openssl ca -config "$tls/openssl.cnf/cert.cnf" -rand_serial -notext -batch -in "$test_root/legacy.csr" \
+  -out "$tls/certs/certificates/$legacy.pem" -extfile "$test_root/legacy.ext" >/dev/null 2>&1
+cp "$test_root/legacy.key" "$tls/private/certificates/$legacy.pem"
+cat "$tls/certs/certificates/$legacy.pem" "$tls/certs/intermediate/ca_chain_bundle.pem" \
+  >"$tls/certs/certificates/${legacy}_chain_bundle.pem"
+check "legacy certificate has an ECDSA key" \
+  test "$(key_algorithm_of "$tls/certs/certificates/$legacy.pem")" = "id-ecPublicKey"
+expect 2 "renewal with --reuse-key refuses an ECDSA key" \
+  bash "$scripts_dir/renew_tls_certificates.sh" --yes --reuse-key "$legacy"
+expect 0 "renew a certificate with an ECDSA key" bash "$scripts_dir/renew_tls_certificates.sh" --yes "$legacy"
+check "renewal migrates the key to ML-DSA-65" \
+  test "$(key_algorithm_of "$tls/certs/certificates/$legacy.pem")" = "ML-DSA-65"
+check "renewal keeps the names of the legacy certificate" test "$(san_of "$legacy")" = "DNS:$legacy,DNS:www.$legacy"
 expect 0 "renew --all --dry-run" bash "$scripts_dir/renew_tls_certificates.sh" --all --within 400 --dry-run
 check "unique_subject is yes after the renewals" grep -q "unique_subject = yes" "$tls/db/index.txt.attr"
 expect 0 "verify passes after the renewal" bash "$scripts_dir/verify_tls_certificates.sh" app.example.test
@@ -363,7 +395,7 @@ for file in "$tls"/openssl.cnf/*.cnf; do
   # shellcheck disable=SC2016
   sed -i -e 's#\$ENV::HOME/tls#$HOME/tls#g' -e '1i HOME = .' "$file"
 done
-expect 0 "certificate with an old configuration file" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 0 "certificate with an old configuration file" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn legacy.example.test
 
 echo "=== Name constraints ==="
@@ -389,19 +421,19 @@ check "intermediate CA holds the critical extension" bash -c \
 check "the network address is normalized" bash -c \
   "openssl x509 -in '$limited/certs/intermediate/ca.pem' -noout -text | grep -q 'IP:192.168.0.0/255.255.0.0'"
 check "the configuration file is not changed" cmp -s "$repo_dir/openssl.cnf/ca.cnf" "$limited/openssl.cnf/ca.cnf"
-expect 0 "certificate for a permitted name" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 0 "certificate for a permitted name" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn app.example.test --ip 192.168.1.10
-expect 0 "wildcard certificate for a permitted name" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 0 "wildcard certificate for a permitted name" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn '*.wild.example.test'
-expect 0 "localhost certificate with name constraints" bash "$scripts_dir/certificate/cert_ecdsa_localhost.sh" \
+expect 0 "localhost certificate with name constraints" bash "$scripts_dir/certificate/cert_localhost.sh" \
   --non-interactive
-expect 2 "name outside the intermediate CA is refused" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 2 "name outside the intermediate CA is refused" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn app.lab.test
-expect 2 "name outside every authority is refused" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" \
+expect 2 "name outside every authority is refused" bash "$scripts_dir/certificate/cert_client.sh" \
   --fqdn app.other.test
-expect 2 "name that only ends with a permitted name is refused" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" \
+expect 2 "name that only ends with a permitted name is refused" bash "$scripts_dir/certificate/cert_client.sh" \
   --fqdn notexample.test
-expect 2 "IP address outside the networks is refused" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 2 "IP address outside the networks is refused" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn ip.example.test --ip 10.0.0.1
 check "refused names leave no key" bash -c "! ls '$limited'/private/certificates/ | grep -Eq 'lab|other|notexample|ip\.'"
 check "refused names leave no database entry" bash -c "! grep -Eq 'lab|other|notexample|ip\.' '$limited/db/index.txt'"
@@ -438,7 +470,7 @@ check "unique_subject is yes after the replacement" grep -q "unique_subject = ye
 check "the old intermediate CA is in the archive" bash -c "ls '$limited'/archive/_ca/ca/*/certs/intermediate/ca.pem >/dev/null"
 expect 0 "database of the root CA loads after the replacement" openssl ca -config "$limited/openssl.cnf/ca.cnf" \
   -updatedb -passin env:TLS_ROOT_CA_PASSPHRASE
-expect 0 "certificate from the new intermediate CA" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 0 "certificate from the new intermediate CA" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn fresh.example.test
 expect 0 "verify passes for the new intermediate CA" bash "$scripts_dir/verify_tls_certificates.sh" fresh.example.test
 expect 0 "renewal moves a certificate to the new intermediate CA" bash "$scripts_dir/renew_tls_certificates.sh" \
@@ -455,10 +487,10 @@ check "CRL of the root CA has the reason" bash -c \
   "openssl crl -in '$limited/crl/root_crl.pem' -noout -text | grep -q 'CA Compromise'"
 check "status shows the revoked intermediate CA" bash -c \
   "bash '$scripts_dir/tls_certificate_status.sh' | grep 'intermediate' | grep -q REVOKED"
-expect 2 "a revoked intermediate CA does not issue" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" \
+expect 2 "a revoked intermediate CA does not issue" bash "$scripts_dir/certificate/cert_client.sh" \
   --fqdn afterrevoke.example.test
 expect 2 "an authority is not revoked twice" bash "$scripts_dir/revoke_tls_certificates.sh" --yes --authority ca
-check "the database of the certificates is not touched" bash -c "! grep -q 'HA E1' '$limited/db/index.txt'"
+check "the database of the certificates is not touched" bash -c "! grep -q 'HA M1' '$limited/db/index.txt'"
 expect 0 "root CA is replaced" bash "$scripts_dir/certificate-authority/root_ca.sh" --replace --yes
 check "the old root CA is superseded" test "$(count_status R "$limited/db/trusted_id/index.txt")" = "1"
 check "the new root CA is the only valid entry" test "$(count_status V "$limited/db/trusted_id/index.txt")" = "1"
@@ -481,7 +513,7 @@ expect 2 "--passphrase needs a passphrase without a terminal" \
 export TLS_CA_PASSPHRASE="smoke-test-intermediate"
 expect 0 "intermediate CA with --passphrase" bash "$scripts_dir/intermediate-certificate-authority/ca.sh" --passphrase
 check "intermediate CA key is encrypted" grep -q "ENCRYPTED" "$encrypted/private/intermediate/ca.pem"
-expect 0 "certificate with an encrypted intermediate CA key" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 0 "certificate with an encrypted intermediate CA key" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn enc.example.test
 expect 0 "renewal with an encrypted intermediate CA key" bash "$scripts_dir/renew_tls_certificates.sh" \
   --yes enc.example.test
@@ -489,7 +521,7 @@ check "renewal supersedes the old entry" test "$(awk -F'\t' '$1 == "R"' "$encryp
 expect 0 "revocation with an encrypted intermediate CA key" bash "$scripts_dir/revoke_tls_certificates.sh" \
   --yes enc.example.test
 unset TLS_CA_PASSPHRASE
-expect 2 "certificate script stops without the passphrase" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" \
+expect 2 "certificate script stops without the passphrase" bash "$scripts_dir/certificate/cert_server.sh" \
   --fqdn enc2.example.test
 expect 2 "renewal stops without the passphrase" bash "$scripts_dir/renew_tls_certificates.sh" --all --within 400 --yes
 expect 2 "revocation stops without the passphrase" bash "$scripts_dir/revoke_tls_certificates.sh" --crl-only
@@ -508,7 +540,7 @@ expect 1 "setup refuses a second directory next to ~/ssl" bash "$scripts_dir/tls
 expect 0 "trusted identity in ~/ssl" bash "$scripts_dir/certificate-authority/trusted_id.sh"
 expect 0 "root CA in ~/ssl" bash "$scripts_dir/certificate-authority/root_ca.sh"
 expect 0 "intermediate CA in ~/ssl" bash "$scripts_dir/intermediate-certificate-authority/ca.sh"
-expect 0 "certificate in ~/ssl" bash "$scripts_dir/certificate/cert_ecdsa_server.sh" --fqdn old.example.test
+expect 0 "certificate in ~/ssl" bash "$scripts_dir/certificate/cert_server.sh" --fqdn old.example.test
 check "the old directory is used" test -f "$HOME/ssl/certs/certificates/old.example.test.pem"
 expect 0 "status in ~/ssl" bash "$scripts_dir/tls_certificate_status.sh"
 expect 0 "migration dry run" bash "$scripts_dir/tls_directory_migrate.sh" --dry-run
@@ -519,14 +551,14 @@ check "the old name is a link" test -L "$HOME/ssl"
 check "the configuration files name the new directory" bash -c "! grep -q 'HOME/ssl' '$HOME'/tls/openssl.cnf/*.cnf"
 check "a copy of the configuration files is saved" test -f "$HOME/tls/openssl.cnf/cert.cnf.pre-tls"
 expect 0 "migration a second time does nothing" bash "$scripts_dir/tls_directory_migrate.sh"
-expect 0 "certificate after the migration" bash "$scripts_dir/certificate/cert_ecdsa_client.sh" --fqdn moved.example.test
+expect 0 "certificate after the migration" bash "$scripts_dir/certificate/cert_client.sh" --fqdn moved.example.test
 expect 0 "renewal after the migration" bash "$scripts_dir/renew_tls_certificates.sh" --yes old.example.test
 expect 0 "verify after the migration" bash "$scripts_dir/verify_tls_certificates.sh" old.example.test
 expect 2 "migration rejects an unknown option" bash "$scripts_dir/tls_directory_migrate.sh" --unknown
 export HOME="$first_home"
 
 echo "=== Empty input ==="
-expect 2 "certificate script reports an empty FQDN" bash -c "bash '$scripts_dir/certificate/cert_ecdsa_client.sh' </dev/null"
+expect 2 "certificate script reports an empty FQDN" bash -c "bash '$scripts_dir/certificate/cert_client.sh' </dev/null"
 expect 2 "verify reports an empty name" bash -c "bash '$scripts_dir/verify_tls_certificates.sh' </dev/null"
 expect 2 "renewal reports a missing value" bash "$scripts_dir/renew_tls_certificates.sh" --all --within
 expect 3 "status reports a missing value" bash "$scripts_dir/tls_certificate_status.sh" --warn-days

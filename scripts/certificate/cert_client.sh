@@ -1,23 +1,24 @@
 #!/bin/bash
 
-# Script Name: cert_rsa_client.sh
+# Script Name: cert_client.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 3.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 4.0.0
 
 # Description:
-# This script creates an RSA client certificate, signed by the intermediate
-# certificate authority. It also creates the chain bundle.
+# This script creates a client certificate with an ML-DSA-65 key, signed by
+# the intermediate certificate authority. It also creates the chain bundle.
 # The work is done by cert.sh in the same folder. This script starts it with
-# --algo rsa --role client and passes all other options on.
+# --role client and passes all other options on.
 
-# Usage: ./cert_rsa_client.sh [--fqdn <fqdn>] [--www] [--reuse-key] [-h|--help]
+# Usage: ./cert_client.sh [--fqdn <fqdn>] [--www] [--reuse-key] [-h|--help]
 #
 # Options:
 #  --fqdn <fqdn> Run without questions for this FQDN.
 #  --www         Also add www.<fqdn> to the subject alternative names.
 #  --reuse-key   Reuse the existing private key of this FQDN instead of
-#                generating a new one. The key must exist.
+#                generating a new one. The key must exist and be an ML-DSA-65
+#                key.
 #  -h, --help    Show this help.
 #
 # Without --fqdn the script asks for the details. The Common Name is always
@@ -39,4 +40,4 @@ for argument in "$@"; do
   esac
 done
 
-exec bash "$script_dir/cert.sh" --algo rsa --role client "$@"
+exec bash "$script_dir/cert.sh" --role client "$@"
