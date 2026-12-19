@@ -50,8 +50,8 @@ if [[ -n "${NO_COLOR:-}" ]]; then
   red="" green="" reset=""
 fi
 
-# Set the base directory. The script stops while only the old ~/ssl exists.
-set_base_dir 1
+# Set the base directory
+set_base_dir
 certs_dir="$base_dir/certs"
 
 # Set directories for various components

@@ -82,10 +82,9 @@ the other linters. For one file, `npx prettier --write <file>` uses the same
 - New files are put in place with `install_files`, never with separate `cp`
   commands.
 - Script headers use `# Script Name:` and `# Description:`.
-- The name `ssl` is replaced by `tls`. Since version 1.0.0 the old `ssl_*.sh`
-  wrappers are removed and the scripts no longer use `~/ssl`: while only `~/ssl`
-  exists, `set_base_dir` in `scripts/lib/common.sh` stops and points to
-  `tls_directory_migrate.sh`, which moves `~/ssl` to `~/tls`.
+- The scripts use the name `tls`, never `ssl`: the directory is `~/tls`
+  (`set_base_dir` in `scripts/lib/common.sh`), and the script names and aliases
+  use `tls`.
 - Every key is an ML-DSA key (FIPS 204), so the scripts need OpenSSL 3.5 or
   newer (`require_openssl` checks this): ML-DSA-87 for the authorities and
   ML-DSA-65 for the server, client, and localhost certificates. ML-DSA signs the

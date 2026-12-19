@@ -2,8 +2,8 @@
 
 # Script Name: tls_directory_setup.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 3.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 4.0.0
 
 # Description:
 # This script sets up the directory structure for TLS certificate management
@@ -77,11 +77,6 @@ require_openssl
 
 # Set base directory
 base_dir="$HOME/tls"
-# Do not create a second, empty directory while the old one exists.
-if [[ ! -e "$base_dir" && -d "$HOME/ssl" ]]; then
-  print_error "The old directory $HOME/ssl exists. Run tls_directory_migrate.sh to move it to $HOME/tls."
-  exit 1
-fi
 certs_dir="$base_dir/certs"
 private_dir="$base_dir/private"
 db_dir="$base_dir/db"

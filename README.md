@@ -41,31 +41,30 @@ certificates for a homelab.
       6. [Upgrading to version 1.0.0](#upgrading-to-version-100)
       7. [Upgrading from an older version](#upgrading-from-an-older-version)
    5. [Post-quantum keys (ML-DSA)](#post-quantum-keys-ml-dsa)
-   6. [Migrating from ssl to tls](#migrating-from-ssl-to-tls)
-   7. [Monitoring and Renewal](#monitoring-and-renewal)
+   6. [Monitoring and Renewal](#monitoring-and-renewal)
       1. [Check the expiry](#check-the-expiry)
       2. [Renew certificates](#renew-certificates)
       3. [Hooks](#hooks)
       4. [Schedule](#schedule)
       5. [Check the served certificate](#check-the-served-certificate)
-   8. [Revoke Certificates](#revoke-certificates)
+   7. [Revoke Certificates](#revoke-certificates)
       1. [Revoke an authority](#revoke-an-authority)
-   9. [Development](#development)
-   10. [Project Structure](#project-structure)
-   11. [CI/CD and Automation](#cicd-and-automation)
+   8. [Development](#development)
+   9. [Project Structure](#project-structure)
+   10. [CI/CD and Automation](#cicd-and-automation)
        1. [Workflows](#workflows)
        2. [Linting](#linting)
        3. [Dependency Management](#dependency-management)
-   12. [Policies and Standards](#policies-and-standards)
-   13. [Working with Claude](#working-with-claude)
-   14. [Known Issues](#known-issues)
+   11. [Policies and Standards](#policies-and-standards)
+   12. [Working with Claude](#working-with-claude)
+   13. [Known Issues](#known-issues)
        1. [Currently Being Addressed](#currently-being-addressed)
-   15. [Contributing](#contributing)
-   16. [Support](#support)
-   17. [Accessibility](#accessibility)
-   18. [Security](#security)
-   19. [Roadmap](#roadmap)
-   20. [License](#license)
+   14. [Contributing](#contributing)
+   15. [Support](#support)
+   16. [Accessibility](#accessibility)
+   17. [Security](#security)
+   18. [Roadmap](#roadmap)
+   19. [License](#license)
 
   </p>
 </details>
@@ -129,7 +128,6 @@ More documentation is on the
 | `scripts/tls_certificate_status.sh`                | Reports the expiry date and the days left of all certificates. Read only.                       | `openssl-status`          |
 | `scripts/renew_tls_certificates.sh`                | Renews server and client certificates before they expire.                                       | `openssl-renew`           |
 | `scripts/revoke_tls_certificates.sh`               | Revokes a certificate or an authority and generates a CRL.                                      | `openssl-revoke`          |
-| `scripts/tls_directory_migrate.sh`                 | Moves the old directory `~/ssl` to `~/tls` and leaves a link behind.                            | `openssl-migrate-tls`     |
 | `scripts/tls_dotfiles_installer.sh`                | Adds the aliases to `~/.bashrc` when they are not there yet.                                    | —                         |
 | `scripts/lib/common.sh`                            | Shared functions. The other scripts load it; it is not a program.                               | —                         |
 
@@ -255,8 +253,12 @@ Version 1.0.0 replaces ECDSA and RSA with ML-DSA. It is a breaking change:
   `new-cert-rsa-server` and `new-cert-rsa-client`, and the option `--algo` are
   removed. The aliases `new-cert-server`, `new-cert-client`, and
   `new-cert-localhost` keep their names.
-- The old `ssl` script names and the fallback to `~/ssl` are removed. See
-  [Migrating from ssl to tls](#migrating-from-ssl-to-tls).
+- Everything uses the name `tls`. The old `ssl` script names, the alias
+  `new-ssl-directorie-setup`, the fallback to `~/ssl`, and the migration script
+  `tls_directory_migrate.sh` (alias `openssl-migrate-tls`) are removed. An
+  existing `~/ssl` directory is not used: move it to `~/tls` yourself
+  (`mv ~/ssl ~/tls`), and replace `HOME/ssl` with `HOME/tls` in
+  `~/tls/openssl.cnf/*.cnf`, or run `new-tls-directory-setup --update-config`.
 - The default name of the intermediate CA is `HA M1` (was `HA E1`).
 
 Existing ECDSA and RSA authorities and certificates keep working, but the
@@ -336,41 +338,6 @@ Good to know:
 - ML-DSA signs the message itself, so the scripts pass no digest option to
   `openssl req`. OpenSSL ignores `default_md` in the configuration files for
   ML-DSA signatures.
-
-## Migrating from ssl to tls
-
-SSL is the old name of the protocol; TLS replaced it. The directory, the
-scripts, and the aliases are renamed to match. Since version 1.0.0 the old names
-are removed.
-
-| Old                                  | New                                  |
-| :----------------------------------- | :----------------------------------- |
-| `~/ssl`                              | `~/tls`                              |
-| `scripts/ssl_directory_setup.sh`     | `scripts/tls_directory_setup.sh`     |
-| `scripts/ssl_certificate_status.sh`  | `scripts/tls_certificate_status.sh`  |
-| `scripts/renew_ssl_certificates.sh`  | `scripts/renew_tls_certificates.sh`  |
-| `scripts/revoke_ssl_certificates.sh` | `scripts/revoke_tls_certificates.sh` |
-| `scripts/verify_ssl_certificates.sh` | `scripts/verify_tls_certificates.sh` |
-| `scripts/ssl_dotfiles_installer.sh`  | `scripts/tls_dotfiles_installer.sh`  |
-| `new-ssl-directorie-setup`           | `new-tls-directory-setup`            |
-
-While only `~/ssl` exists, the scripts stop and point to the migration.
-`new-tls-directory-setup` refuses to create a second, empty `~/tls` next to it.
-
-To move to `~/tls`, run the migration once. It moves `~/ssl` to `~/tls`, leaves
-a link `~/ssl` that points to `tls` (so old paths keep working), and changes the
-path in `~/tls/openssl.cnf/*.cnf`. Every changed file is saved first as
-`<name>.cnf.pre-tls`. No certificate, key, or database file changes.
-
-```bash
-openssl-migrate-tls --dry-run   # show what would happen
-openssl-migrate-tls             # move the directory
-```
-
-The migration stops when both `~/ssl` and `~/tls` exist as directories, and when
-a renewal or revocation is running. Update your own cron jobs, systemd units,
-hooks, and HAProxy or nginx configuration to `~/tls` when you can, and remove
-the link `~/ssl` when nothing uses it.
 
 ## Monitoring and Renewal
 
@@ -734,7 +701,6 @@ openssl/
 │   ├── renew_tls_certificates.sh               # Renews server and client certificates before they expire
 │   ├── revoke_tls_certificates.sh              # Revokes a server or client certificate and generates a CRL
 │   ├── tls_certificate_status.sh               # Reports the expiry date and the days left of all certificates
-│   ├── tls_directory_migrate.sh                # Moves the old directory ~/ssl to ~/tls and leaves a link behind
 │   ├── tls_directory_setup.sh                  # Sets up the directory structure for certificate management and the OpenSSL configuration files
 │   ├── tls_dotfiles_installer.sh               # Adds the aliases to `~/.bashrc` when they are not there yet
 │   └── verify_tls_certificates.sh              # Verifies certificates against their chain of trust

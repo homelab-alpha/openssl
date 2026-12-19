@@ -5,7 +5,6 @@ intermediate_certificate_authority_dir="$openssl_script_dir/intermediate-certifi
 certificate_dir="$openssl_script_dir/certificate"
 
 alias new-tls-directory-setup="$openssl_script_dir/tls_directory_setup.sh"
-alias openssl-migrate-tls="$openssl_script_dir/tls_directory_migrate.sh"
 alias openssl-verify="$openssl_script_dir/verify_tls_certificates.sh"
 alias openssl-status="$openssl_script_dir/tls_certificate_status.sh"
 alias openssl-renew="$openssl_script_dir/renew_tls_certificates.sh"
