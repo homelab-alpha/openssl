@@ -2,13 +2,15 @@
 name: 🧪 Test Scripts
 
 # Runs the integration test of the certificate scripts (tests/integration/smoke_test.sh) on a pull
-# request to main. The test runs the whole flow in a temporary home directory: the directory setup,
-# the certificate authorities, one certificate of each kind, verification, revocation, and renewal.
+# request to main or to a development branch (dev/**). The test runs the whole flow in a temporary
+# home directory: the directory setup, the certificate authorities, one certificate of each kind,
+# verification, revocation, and renewal.
 
 on:
   pull_request:
     branches:
       - main
+      - "dev/**"
 
   workflow_dispatch:
 
