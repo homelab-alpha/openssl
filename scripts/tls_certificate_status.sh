@@ -2,8 +2,8 @@
 
 # Script Name: tls_certificate_status.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 1.3.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 2.0.0
 
 # Description:
 # This script reports the expiry status of all certificates under
@@ -56,7 +56,7 @@ set -Eeuo pipefail
 
 # shellcheck source=scripts/lib/common.sh
 source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/lib/common.sh" || exit 3
-set_base_dir
+set_base_dir 3
 certs_dir="$base_dir/certs"
 certs_root_dir="$certs_dir/root"
 certs_intermediate_dir="$certs_dir/intermediate"

@@ -8,9 +8,9 @@
 # Description:
 # Shared functions for the scripts in this repository. This file is not a
 # program: the other scripts load it with "source". It holds the functions that
-# every script needs, such as the messages, the base directory with the
-# fallback to the old name ~/ssl, the check of an FQDN, and the passphrase and
-# archive functions of the certificate authority scripts.
+# every script needs, such as the messages, the base directory, the check of
+# an FQDN, and the passphrase and archive functions of the certificate
+# authority scripts.
 
 # Usage: source "<path to scripts>/lib/common.sh"
 
@@ -74,13 +74,14 @@ require_openssl() {
   fi
 }
 
-# Function to set base_dir. The old name ~/ssl is used while ~/tls does not
-# exist.
+# Function to set base_dir to ~/tls. The old name ~/ssl is no longer used:
+# while only ~/ssl exists, the function stops with the exit code in $1 (default
+# 2) and points to tls_directory_migrate.sh.
 set_base_dir() {
   base_dir="$HOME/tls"
   if [[ ! -e "$base_dir" && -d "$HOME/ssl" ]]; then
-    base_dir="$HOME/ssl"
-    echo "Warning: using the old directory $HOME/ssl. Run tls_directory_migrate.sh to move it to $HOME/tls." >&2
+    print_error "The old directory $HOME/ssl is no longer used. Run tls_directory_migrate.sh to move it to $HOME/tls."
+    exit "${1:-2}"
   fi
 }
 
