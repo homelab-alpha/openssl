@@ -61,7 +61,7 @@ the other linters. For one file, `npx prettier --write <file>` uses the same
   directory, the FQDN check, passphrases, and the archive). Put a function that
   two scripts need there, not in both scripts.
 - `scripts/certificate/cert.sh` issues every server and client certificate. The
-  five `cert_*.sh` scripts only start it with fixed options. Keep their usage
+  three `cert_*.sh` scripts only start it with fixed options. Keep their usage
   header in line with `cert.sh`.
 - `tests/integration/smoke_test.sh` runs the whole flow in a temporary home
   directory (workflow `test_scripts.yml`). Run it after every change to a script
