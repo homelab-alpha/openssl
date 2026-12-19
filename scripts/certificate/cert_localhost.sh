@@ -1,24 +1,24 @@
 #!/bin/bash
 
-# Script Name: cert_ecdsa_localhost.sh
+# Script Name: cert_localhost.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 3.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 4.0.0
 
 # Description:
-# This script creates an ECDSA server certificate for localhost, signed by the
-# intermediate certificate authority. It also creates the chain bundle and a
+# This script creates a server certificate for localhost with an ML-DSA-65
+# key, signed by the intermediate certificate authority. It also creates the chain bundle and a
 # bundle for HAProxy.
 # The work is done by cert.sh in the same folder. This script starts it with
-# --algo ecdsa --role server --localhost and passes all other options on.
+# --role server --localhost and passes all other options on.
 
-# Usage: ./cert_ecdsa_localhost.sh [--non-interactive] [--reuse-key] [-h|--help]
+# Usage: ./cert_localhost.sh [--non-interactive] [--reuse-key] [-h|--help]
 #
 # Options:
 #  --non-interactive Kept for older commands. The script never asks a
 #                    question.
 #  --reuse-key       Reuse the existing private key instead of generating a
-#                    new one. The key must exist.
+#                    new one. The key must exist and be an ML-DSA-65 key.
 #  -h, --help        Show this help.
 #
 # The Common Name is localhost.
@@ -39,4 +39,4 @@ for argument in "$@"; do
   esac
 done
 
-exec bash "$script_dir/cert.sh" --algo ecdsa --role server --localhost "$@"
+exec bash "$script_dir/cert.sh" --role server --localhost "$@"

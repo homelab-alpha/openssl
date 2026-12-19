@@ -181,7 +181,7 @@ countryName_max = 2
 # organizationalUnitName_default = Some-Unitname
 
 commonName = Common Name (e.g. server FQDN or YOUR name)
-commonName_default = HA E1
+commonName_default = HA M1
 commonName_max = 64
 
 # emailAddress = Email Address

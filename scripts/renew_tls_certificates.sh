@@ -2,15 +2,18 @@
 
 # Script Name: renew_tls_certificates.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 1.4.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 2.0.0
 
 # Description:
 # This script renews server and client certificates before they expire. It
-# detects the kind of each certificate (RSA or ECDSA, server or client) from
-# the existing files and calls the matching certificate script in
-# scripts/certificate/ without questions. It does not contain its own issuance
-# logic.
+# detects the kind of each certificate (server or client) from the existing
+# files and calls the matching certificate script in scripts/certificate/
+# without questions. It does not contain its own issuance logic.
+#
+# Every renewed certificate gets an ML-DSA-65 key. A certificate with an ECDSA
+# or RSA key is renewed as an ML-DSA-65 certificate with a new key, so a
+# renewal also migrates it.
 #
 # For every renewal the script:
 # - Archives the old key, certificate, and bundles in a dated folder under
@@ -40,6 +43,7 @@
 #  --within <days>    Used with --all. Includes certificates that have
 #                     expired already.
 #  --reuse-key        Reuse the existing private key instead of a new key.
+#                     Only for a certificate that has an ML-DSA-65 key.
 #  --dry-run          Show the plan and exit. Nothing is asked or changed.
 #  --yes              Do not ask for confirmation (for cron and timers).
 #  -h, --help         Show this help.
@@ -237,7 +241,7 @@ preflight() {
     print_error "Directory not found: $certs_certificates_dir"
     missing=true
   }
-  for file in cert cert_rsa_server cert_ecdsa_server cert_rsa_client cert_ecdsa_client cert_ecdsa_localhost; do
+  for file in cert cert_server cert_client cert_localhost; do
     if [[ ! -f "$certificate_script_dir/$file.sh" ]]; then
       print_error "Certificate script not found: $certificate_script_dir/$file.sh"
       missing=true
@@ -310,8 +314,10 @@ plan_certificate() {
     return 1
   fi
 
-  # RSA or ECDSA, from the public key algorithm
+  # The key type of the old certificate, from the public key algorithm. Every
+  # type is renewed with an ML-DSA-65 key; the type is shown in the plan.
   case "$text" in
+  *"Public Key Algorithm: ML-DSA-65"*) algo="ml-dsa" ;;
   *"Public Key Algorithm: rsaEncryption"*) algo="rsa" ;;
   *"Public Key Algorithm: id-ecPublicKey"*) algo="ecdsa" ;;
   *)
@@ -334,11 +340,15 @@ plan_certificate() {
     print_error "--reuse-key: no private key found for $fqdn."
     return 1
   fi
+  if [[ "$reuse_key" = true ]] && [[ "$algo" != "ml-dsa" ]]; then
+    print_error "--reuse-key: $fqdn has an ${algo^^} key. Renew it without --reuse-key to get a new ML-DSA-65 key."
+    return 1
+  fi
 
   # The names must be the ones that the certificate scripts create
   if [[ "$fqdn" = "localhost" ]]; then
-    if [[ "$algo" != "ecdsa" ]] || [[ "$kind" != "server" ]]; then
-      print_error "localhost can only be renewed as an ECDSA server certificate."
+    if [[ "$kind" != "server" ]]; then
+      print_error "localhost can only be renewed as a server certificate."
       return 1
     fi
   else
@@ -432,6 +442,7 @@ print_plan() {
       "$([[ "$reuse_key" = true ]] && echo "reuse" || echo "new")"
   done
   echo
+  echo "ALGO is the key type of the old certificate. Every renewed certificate gets an ML-DSA-65 key."
   echo "Old files are archived in $archive_root/<fqdn>/<date> first. Nothing is deleted."
 }
 
@@ -613,10 +624,10 @@ renew_certificate() {
 
   # Select the certificate script. The names come from the old certificate.
   if [[ "$fqdn" = "localhost" ]]; then
-    script="$certificate_script_dir/cert_ecdsa_localhost.sh"
+    script="$certificate_script_dir/cert_localhost.sh"
     args=(--non-interactive)
   else
-    script="$certificate_script_dir/cert_${plan_algo[$i]}_${plan_kind[$i]}.sh"
+    script="$certificate_script_dir/cert_${plan_kind[$i]}.sh"
     args=(--fqdn "$fqdn")
     [[ -z "${plan_ip[$i]}" ]] || args+=(--ip "${plan_ip[$i]}")
     # Only a client certificate needs --www; a server certificate always has it

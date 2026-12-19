@@ -2,15 +2,14 @@
 
 # Script Name: cert.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-11-13T10:00:00+01:00
-# Version: 1.0.0
+# Date: 2026-12-19T10:00:00+01:00
+# Version: 2.0.0
 
 # Description:
-# This script creates a server or client certificate with an ECDSA or RSA key,
-# signed by the intermediate certificate authority. The scripts
-# cert_ecdsa_server.sh, cert_rsa_server.sh, cert_ecdsa_client.sh,
-# cert_rsa_client.sh, and cert_ecdsa_localhost.sh start this script with the
-# matching options.
+# This script creates a server or client certificate with an ML-DSA-65 key
+# (FIPS 204), signed by the intermediate certificate authority. The scripts
+# cert_server.sh, cert_client.sh, and cert_localhost.sh start this script with
+# the matching options.
 #
 # The script generates the private key, the Certificate Signing Request (CSR),
 # and the extension file in a temporary folder, issues the certificate, and
@@ -18,10 +17,9 @@
 # files in place. When a step fails, the existing key and certificate of the
 # FQDN are not changed.
 
-# Usage: ./cert.sh --algo <ecdsa|rsa> --role <server|client> [options]
+# Usage: ./cert.sh --role <server|client> [options]
 #
 # Options:
-#  --algo <ecdsa|rsa>     The key type: ECDSA (secp384r1) or RSA (4096 bits).
 #  --role <server|client> The kind of certificate.
 #  --fqdn <fqdn>          Run without questions for this FQDN.
 #  --ip <list>            Server only. Add one or more IPv4 addresses to the
@@ -37,7 +35,8 @@
 #  --non-interactive      Used with --localhost. Kept for older commands: the
 #                         localhost certificate never asks a question.
 #  --reuse-key            Reuse the existing private key of this FQDN instead
-#                         of generating a new one. The key must exist.
+#                         of generating a new one. The key must exist and be
+#                         an ML-DSA-65 key.
 #  -h, --help             Show this help.
 #
 # Without --fqdn the script asks for the details.
@@ -49,6 +48,8 @@
 
 # Notes:
 # - The certificates are for a homelab and for testing.
+# - Every key is an ML-DSA-65 key (NIST security category 3). The option --algo
+#   of older versions is refused: ECDSA and RSA keys are no longer created.
 # - Certificates are stored under $HOME/tls.
 # - A server certificate covers the FQDN and www.<fqdn>. For a wildcard FQDN,
 #   such as *.example.test, it covers the wildcard and the domain itself
@@ -113,7 +114,6 @@ cleanup() {
 }
 
 # Options and state of the run
-algo=""
 role=""
 fqdn=""
 ipv4=""
@@ -135,9 +135,8 @@ parse_arguments() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
     --algo)
-      algo="${2:-}"
-      shift
-      [[ $# -eq 0 ]] || shift
+      print_error "--algo is no longer supported: every certificate has an ML-DSA-65 key."
+      exit 2
       ;;
     --role)
       role="${2:-}"
@@ -195,13 +194,6 @@ parse_arguments() {
     esac
   done
 
-  case "$algo" in
-  ecdsa | rsa) ;;
-  *)
-    print_error "--algo needs ecdsa or rsa."
-    exit 2
-    ;;
-  esac
   case "$role" in
   server | client) ;;
   *)
@@ -378,11 +370,9 @@ if [[ "$reuse_key" == "true" && ! -f "$key_file" ]]; then
 fi
 if [[ "$reuse_key" == "true" ]]; then
   # The key type must be the one that this script creates. The text output of
-  # an RSA key has a modulus, that of an EC key the OID of its curve.
-  key_marker="modulus:"
-  [[ "$algo" == "rsa" ]] || key_marker="ASN1 OID:"
-  if ! openssl pkey -in "$key_file" -noout -text 2>/dev/null | grep -q "^${key_marker}"; then
-    print_error "The existing key of ${fqdn} is not an ${algo^^} key. Use the script for that key type, or run without --reuse-key."
+  # an ML-DSA-65 key starts with "ML-DSA-65 Private-Key:".
+  if ! grep -q '^ML-DSA-65 ' < <(openssl pkey -in "$key_file" -noout -text 2>/dev/null); then
+    print_error "The existing key of ${fqdn} is not an ML-DSA-65 key. Run without --reuse-key to create a new key."
     exit 2
   fi
 fi
@@ -403,21 +393,16 @@ new_haproxy="$work_dir/haproxy.pem"
 if [[ "$reuse_key" == "true" ]]; then
   print_section_header "Reuse existing key"
   cp -p "$key_file" "$new_key"
-elif [[ "$algo" == "ecdsa" ]]; then
-  print_section_header "Generate ECDSA key"
-  (umask 077 && openssl ecparam -name secp384r1 -genkey -out "$new_key")
 else
-  print_section_header "Generate RSA key"
-  (umask 077 && openssl genrsa -out "$new_key" 4096)
+  print_section_header "Generate ML-DSA-65 key"
+  (umask 077 && openssl genpkey -algorithm ML-DSA-65 -out "$new_key")
 fi
 chmod 600 "$new_key"
 
 # Generate Certificate Signing Request (CSR)
 print_section_header "Generate Certificate Signing Request"
-# SHA-384 matches the P-384 curve of an ECDSA key; RSA keys use SHA-256.
-digest="sha384"
-[[ "$algo" == "ecdsa" ]] || digest="sha256"
-openssl req -new "-$digest" -config "$config_file" "${req_subject[@]}" -key "$new_key" -out "$new_csr"
+# ML-DSA signs the message itself, so the command passes no digest option.
+openssl req -new -config "$config_file" "${req_subject[@]}" -key "$new_key" -out "$new_csr"
 
 # Create an extfile with all the alternative names
 print_section_header "Create an extfile with all the alternative names"
