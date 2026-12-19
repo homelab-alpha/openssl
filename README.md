@@ -38,32 +38,34 @@ certificates for a homelab.
       3. [Passphrases of the authority keys](#passphrases-of-the-authority-keys)
       4. [Replace an authority](#replace-an-authority)
       5. [Name constraints (optional)](#name-constraints-optional)
-      6. [Upgrading from an older version](#upgrading-from-an-older-version)
-   5. [Migrating from ssl to tls](#migrating-from-ssl-to-tls)
-   6. [Monitoring and Renewal](#monitoring-and-renewal)
+      6. [Upgrading to version 1.0.0](#upgrading-to-version-100)
+      7. [Upgrading from an older version](#upgrading-from-an-older-version)
+   5. [Post-quantum keys (ML-DSA)](#post-quantum-keys-ml-dsa)
+   6. [Migrating from ssl to tls](#migrating-from-ssl-to-tls)
+   7. [Monitoring and Renewal](#monitoring-and-renewal)
       1. [Check the expiry](#check-the-expiry)
       2. [Renew certificates](#renew-certificates)
       3. [Hooks](#hooks)
       4. [Schedule](#schedule)
       5. [Check the served certificate](#check-the-served-certificate)
-   7. [Revoke Certificates](#revoke-certificates)
+   8. [Revoke Certificates](#revoke-certificates)
       1. [Revoke an authority](#revoke-an-authority)
-   8. [Development](#development)
-   9. [Project Structure](#project-structure)
-   10. [CI/CD and Automation](#cicd-and-automation)
+   9. [Development](#development)
+   10. [Project Structure](#project-structure)
+   11. [CI/CD and Automation](#cicd-and-automation)
        1. [Workflows](#workflows)
        2. [Linting](#linting)
        3. [Dependency Management](#dependency-management)
-   11. [Policies and Standards](#policies-and-standards)
-   12. [Working with Claude](#working-with-claude)
-   13. [Known Issues](#known-issues)
+   12. [Policies and Standards](#policies-and-standards)
+   13. [Working with Claude](#working-with-claude)
+   14. [Known Issues](#known-issues)
        1. [Currently Being Addressed](#currently-being-addressed)
-   14. [Contributing](#contributing)
-   15. [Support](#support)
-   16. [Accessibility](#accessibility)
-   17. [Security](#security)
-   18. [Roadmap](#roadmap)
-   19. [License](#license)
+   15. [Contributing](#contributing)
+   16. [Support](#support)
+   17. [Accessibility](#accessibility)
+   18. [Security](#security)
+   19. [Roadmap](#roadmap)
+   20. [License](#license)
 
   </p>
 </details>
@@ -72,8 +74,9 @@ certificates for a homelab.
 
 **openssl** generates self-signed certificates for a homelab. It holds OpenSSL
 configuration files and Bash scripts that create a root certificate authority,
-an intermediate certificate authority, and ECDSA and RSA server, client, and
-localhost certificates, and that verify, monitor, renew, and revoke them.
+an intermediate certificate authority, and server, client, and localhost
+certificates, and that verify, monitor, renew, and revoke them. Every key is a
+post-quantum ML-DSA key (FIPS 204).
 
 > [!WARNING]
 >
@@ -85,15 +88,18 @@ More documentation is on the
 
 ## Features
 
+- **Post-quantum keys** — The authorities use ML-DSA-87 keys, and the server,
+  client, and localhost certificates use ML-DSA-65 keys (FIPS 204). See
+  [Post-quantum keys (ML-DSA)](#post-quantum-keys-ml-dsa).
 - **Certificate authorities** — Scripts for a trusted identity, a root CA, and
   an intermediate CA.
-- **Certificates** — ECDSA and RSA certificates for servers and clients, and an
-  ECDSA certificate for localhost with an HAProxy bundle. The server and client
-  scripts also run without questions with `--fqdn` (and `--ip` for servers, with
-  one or more IPv4 addresses separated by commas, such as
-  `--ip 192.168.0.1,192.168.0.2` or `--ip 192.168.0.1, 192.168.0.2`). A server
-  certificate covers the FQDN and `www.<fqdn>`. For a wildcard FQDN such as
-  `'*.example.test'`, it covers the wildcard and `example.test` itself.
+- **Certificates** — Certificates for servers and clients, and a certificate for
+  localhost with an HAProxy bundle. The server and client scripts also run
+  without questions with `--fqdn` (and `--ip` for servers, with one or more IPv4
+  addresses separated by commas, such as `--ip 192.168.0.1,192.168.0.2` or
+  `--ip 192.168.0.1, 192.168.0.2`). A server certificate covers the FQDN and
+  `www.<fqdn>`. For a wildcard FQDN such as `'*.example.test'`, it covers the
+  wildcard and `example.test` itself.
 - **Verification** — A script that checks certificates against their chain of
   trust.
 - **Monitoring and renewal** — A script that reports the expiry of all
@@ -112,15 +118,13 @@ More documentation is on the
 | Script                                             | Purpose                                                                                         | Alias                     |
 | :------------------------------------------------- | :---------------------------------------------------------------------------------------------- | :------------------------ |
 | `scripts/tls_directory_setup.sh`                   | Sets up the directory structure for certificate management and the OpenSSL configuration files. | `new-tls-directory-setup` |
-| `scripts/certificate-authority/trusted_id.sh`      | Creates the trusted root certificate (ECDSA) with verification and format conversion.           | `new-trusted-id`          |
-| `scripts/certificate-authority/root_ca.sh`         | Creates the root certificate authority (ECDSA) and its CA chain bundle.                         | `new-root-ca`             |
-| `scripts/intermediate-certificate-authority/ca.sh` | Creates the intermediate certificate authority and its CA chain bundle.                         | `new-ca`                  |
-| `scripts/certificate/cert.sh`                      | Issues a server or client certificate (ECDSA or RSA). The five scripts below start it.          | —                         |
-| `scripts/certificate/cert_ecdsa_localhost.sh`      | Issues an ECDSA certificate for localhost, with a bundle for HAProxy.                           | `new-cert-localhost`      |
-| `scripts/certificate/cert_ecdsa_server.sh`         | Issues an ECDSA server certificate.                                                             | `new-cert-server`         |
-| `scripts/certificate/cert_rsa_server.sh`           | Issues an RSA server certificate.                                                               | `new-cert-rsa-server`     |
-| `scripts/certificate/cert_ecdsa_client.sh`         | Issues an ECDSA client certificate.                                                             | `new-cert-client`         |
-| `scripts/certificate/cert_rsa_client.sh`           | Issues an RSA client certificate.                                                               | `new-cert-rsa-client`     |
+| `scripts/certificate-authority/trusted_id.sh`      | Creates the trusted root certificate (ML-DSA-87) with verification and format conversion.       | `new-trusted-id`          |
+| `scripts/certificate-authority/root_ca.sh`         | Creates the root certificate authority (ML-DSA-87) and its CA chain bundle.                     | `new-root-ca`             |
+| `scripts/intermediate-certificate-authority/ca.sh` | Creates the intermediate certificate authority (ML-DSA-87) and its CA chain bundle.             | `new-ca`                  |
+| `scripts/certificate/cert.sh`                      | Issues a server or client certificate (ML-DSA-65). The three scripts below start it.            | —                         |
+| `scripts/certificate/cert_localhost.sh`            | Issues a certificate for localhost, with a bundle for HAProxy.                                  | `new-cert-localhost`      |
+| `scripts/certificate/cert_server.sh`               | Issues a server certificate.                                                                    | `new-cert-server`         |
+| `scripts/certificate/cert_client.sh`               | Issues a client certificate.                                                                    | `new-cert-client`         |
 | `scripts/verify_tls_certificates.sh`               | Verifies certificates against their chain of trust.                                             | `openssl-verify`          |
 | `scripts/tls_certificate_status.sh`                | Reports the expiry date and the days left of all certificates. Read only.                       | `openssl-status`          |
 | `scripts/renew_tls_certificates.sh`                | Renews server and client certificates before they expire.                                       | `openssl-renew`           |
@@ -151,7 +155,15 @@ More documentation is on the
 
 ### Requirements
 
-A Linux system with Bash and OpenSSL.
+A Linux system with Bash and OpenSSL 3.5 or newer, because the scripts create
+ML-DSA keys. Check your OpenSSL with:
+
+```bash
+openssl version
+openssl list -signature-algorithms | grep ML-DSA
+```
+
+The scripts stop with a clear message when OpenSSL cannot create ML-DSA keys.
 
 ### Installation
 
@@ -233,6 +245,37 @@ new-ca      --name-constraints "DNS:example.test, DNS:localhost, IP:192.168.0.0/
 - `new-trusted-id` has the same option. Not every client applies the limit of a
   certificate in its trust store, so also set it for the root CA.
 
+### Upgrading to version 1.0.0
+
+Version 1.0.0 replaces ECDSA and RSA with ML-DSA. It is a breaking change:
+
+- The scripts need OpenSSL 3.5 or newer.
+- The certificate scripts are renamed: `cert_server.sh`, `cert_client.sh`, and
+  `cert_localhost.sh`. The ECDSA and RSA scripts, the aliases
+  `new-cert-rsa-server` and `new-cert-rsa-client`, and the option `--algo` are
+  removed. The aliases `new-cert-server`, `new-cert-client`, and
+  `new-cert-localhost` keep their names.
+- The old `ssl` script names and the fallback to `~/ssl` are removed. See
+  [Migrating from ssl to tls](#migrating-from-ssl-to-tls).
+- The default name of the intermediate CA is `HA M1` (was `HA E1`).
+
+Existing ECDSA and RSA authorities and certificates keep working, but the
+scripts no longer create them. To move the whole chain to ML-DSA:
+
+```bash
+cd ~/openssl && git pull
+new-tls-directory-setup --update-config    # the new configuration files
+new-trusted-id --replace                   # ML-DSA-87 trusted identity
+new-root-ca --replace                      # ML-DSA-87 root CA
+new-ca --replace                           # ML-DSA-87 intermediate CA
+openssl-renew --all --within 400 --yes     # every certificate gets an ML-DSA-65 key
+```
+
+`openssl-renew` renews an ECDSA or RSA certificate as an ML-DSA-65 certificate
+with a new key. Import the new trusted identity
+(`~/tls/certs/root/trusted_id.crt`) on every device and client that trusted the
+old one.
+
 ### Upgrading from an older version
 
 - The configuration files now use `$ENV::HOME`, so the scripts work from every
@@ -267,11 +310,38 @@ new-ca      --name-constraints "DNS:example.test, DNS:localhost, IP:192.168.0.0/
   than 700. Use `--fix-permissions` to change it.
 - The installer no longer removes files from the clone.
 
+## Post-quantum keys (ML-DSA)
+
+ML-DSA (FIPS 204) is a digital signature standard that a quantum computer cannot
+break with the methods that break ECDSA and RSA. The scripts use two parameter
+sets:
+
+| Key               | Parameter set | NIST security category |
+| :---------------- | :------------ | :--------------------- |
+| Trusted identity  | ML-DSA-87     | 5                      |
+| Root CA           | ML-DSA-87     | 5                      |
+| Intermediate CA   | ML-DSA-87     | 5                      |
+| Server and client | ML-DSA-65     | 3                      |
+
+Good to know:
+
+- A client must support ML-DSA signatures to accept these certificates. Support
+  in browsers, operating systems, and tools is still growing, so check the
+  clients that you use. Older clients refuse the connection.
+- HAProxy, nginx, and other servers need a build with OpenSSL 3.5 or newer to
+  serve an ML-DSA certificate.
+- The certificates protect the authentication. The key exchange of a TLS
+  connection is set in the server, not in the certificate: use a post-quantum
+  key exchange such as the hybrid group `X25519MLKEM768` there.
+- ML-DSA signs the message itself, so the scripts pass no digest option to
+  `openssl req`. OpenSSL ignores `default_md` in the configuration files for
+  ML-DSA signatures.
+
 ## Migrating from ssl to tls
 
 SSL is the old name of the protocol; TLS replaced it. The directory, the
-scripts, and the aliases are renamed to match. The old names keep working, so
-nothing breaks when you update an existing installation.
+scripts, and the aliases are renamed to match. Since version 1.0.0 the old names
+are removed.
 
 | Old                                  | New                                  |
 | :----------------------------------- | :----------------------------------- |
@@ -284,14 +354,8 @@ nothing breaks when you update an existing installation.
 | `scripts/ssl_dotfiles_installer.sh`  | `scripts/tls_dotfiles_installer.sh`  |
 | `new-ssl-directorie-setup`           | `new-tls-directory-setup`            |
 
-What keeps working until you migrate:
-
-- The scripts use `~/ssl` while `~/tls` does not exist, and print a warning on
-  `stderr`.
-- The old script names start the new scripts and print a deprecation warning.
-  The old alias `new-ssl-directorie-setup` does the same.
-- `new-tls-directory-setup` refuses to create a second, empty `~/tls` while
-  `~/ssl` exists.
+While only `~/ssl` exists, the scripts stop and point to the migration.
+`new-tls-directory-setup` refuses to create a second, empty `~/tls` next to it.
 
 To move to `~/tls`, run the migration once. It moves `~/ssl` to `~/tls`, leaves
 a link `~/ssl` that points to `tls` (so old paths keep working), and changes the
@@ -306,8 +370,7 @@ openssl-migrate-tls             # move the directory
 The migration stops when both `~/ssl` and `~/tls` exist as directories, and when
 a renewal or revocation is running. Update your own cron jobs, systemd units,
 hooks, and HAProxy or nginx configuration to `~/tls` when you can, and remove
-the link `~/ssl` when nothing uses it. The old script names and the old alias
-are removed in a future major version.
+the link `~/ssl` when nothing uses it.
 
 ## Monitoring and Renewal
 
@@ -338,9 +401,11 @@ happened:
 
 ### Renew certificates
 
-`openssl-renew` renews server and client certificates. It detects RSA or ECDSA
-and server or client from the existing certificate, and it calls the matching
-certificate script without questions.
+`openssl-renew` renews server and client certificates. It detects server or
+client from the existing certificate, and it calls the matching certificate
+script without questions. Every renewed certificate gets an ML-DSA-65 key. An
+ECDSA or RSA certificate is renewed with a new ML-DSA-65 key; `--reuse-key` only
+works for a certificate that already has an ML-DSA-65 key.
 
 ```bash
 openssl-renew --dry-run example.test       # show the plan and exit
@@ -655,31 +720,23 @@ openssl/
 │   └── trusted_id.cnf                          # Trusted identity configuration
 ├── scripts/                                    # Utility and automation shell scripts
 │   ├── certificate-authority/                  # Trusted identity and root CA scripts
-│   │   ├── root_ca.sh                          # Creates the root certificate authority (ECDSA) and its CA chain bundle
-│   │   └── trusted_id.sh                       # Creates the trusted root certificate (ECDSA) with verification and format conversion
+│   │   ├── root_ca.sh                          # Creates the root certificate authority (ML-DSA-87) and its CA chain bundle
+│   │   └── trusted_id.sh                       # Creates the trusted root certificate (ML-DSA-87) with verification and format conversion
 │   ├── certificate/                            # Server, client, and localhost certificate scripts
-│   │   ├── cert.sh                             # Issues a server or client certificate (ECDSA or RSA)
-│   │   ├── cert_ecdsa_client.sh                # Issues an ECDSA client certificate
-│   │   ├── cert_ecdsa_localhost.sh             # Issues an ECDSA certificate for localhost, with a bundle for HAProxy
-│   │   ├── cert_ecdsa_server.sh                # Issues an ECDSA server certificate
-│   │   ├── cert_rsa_client.sh                  # Issues an RSA client certificate
-│   │   └── cert_rsa_server.sh                  # Issues an RSA server certificate
+│   │   ├── cert.sh                             # Issues a server or client certificate (ML-DSA-65)
+│   │   ├── cert_client.sh                      # Issues a client certificate
+│   │   ├── cert_localhost.sh                   # Issues a certificate for localhost, with a bundle for HAProxy
+│   │   └── cert_server.sh                      # Issues a server certificate
 │   ├── intermediate-certificate-authority/     # Intermediate CA script
-│   │   └── ca.sh                               # Creates the intermediate certificate authority and its CA chain bundle
+│   │   └── ca.sh                               # Creates the intermediate certificate authority (ML-DSA-87) and its CA chain bundle
 │   ├── lib/                                    # Shared functions
 │   │   └── common.sh                           # Functions that the other scripts load
-│   ├── renew_ssl_certificates.sh               # Deprecated: starts renew_tls_certificates.sh
 │   ├── renew_tls_certificates.sh               # Renews server and client certificates before they expire
-│   ├── revoke_ssl_certificates.sh              # Deprecated: starts revoke_tls_certificates.sh
 │   ├── revoke_tls_certificates.sh              # Revokes a server or client certificate and generates a CRL
-│   ├── ssl_certificate_status.sh               # Deprecated: starts tls_certificate_status.sh
-│   ├── ssl_directory_setup.sh                  # Deprecated: starts tls_directory_setup.sh
-│   ├── ssl_dotfiles_installer.sh               # Deprecated: starts tls_dotfiles_installer.sh
 │   ├── tls_certificate_status.sh               # Reports the expiry date and the days left of all certificates
 │   ├── tls_directory_migrate.sh                # Moves the old directory ~/ssl to ~/tls and leaves a link behind
 │   ├── tls_directory_setup.sh                  # Sets up the directory structure for certificate management and the OpenSSL configuration files
 │   ├── tls_dotfiles_installer.sh               # Adds the aliases to `~/.bashrc` when they are not there yet
-│   ├── verify_ssl_certificates.sh              # Deprecated: starts verify_tls_certificates.sh
 │   └── verify_tls_certificates.sh              # Verifies certificates against their chain of trust
 ├── tests/                                      # Tests
 │   └── integration/                            # Integration tests
