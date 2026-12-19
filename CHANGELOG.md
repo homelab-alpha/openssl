@@ -95,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: improve code comments [869259f](https://github.com/homelab-alpha/openssl/commit/869259f392aac247abef362e84b59504de73a12e) by [@homelab-alpha](https://github.com/homelab-alpha)
 - chore: sync code comments from blueprint [a799ab5](https://github.com/homelab-alpha/openssl/commit/a799ab5080cdeeba87db9af9d91a198623d4fca7) by [@homelab-alpha](https://github.com/homelab-alpha)
 - chore(workflow): sync release and changelog [57bdf76](https://github.com/homelab-alpha/openssl/commit/57bdf7616db428d28814cdabed53e2067524f1ac) by [@homelab-alpha](https://github.com/homelab-alpha)
+- ci(workflows): run checks on dev branches [4b8d51e](https://github.com/homelab-alpha/openssl/commit/4b8d51eb1e4b1981f95d282c7e60a8edd3aad6ee) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
