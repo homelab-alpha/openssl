@@ -74,15 +74,9 @@ require_openssl() {
   fi
 }
 
-# Function to set base_dir to ~/tls. The old name ~/ssl is no longer used:
-# while only ~/ssl exists, the function stops with the exit code in $1 (default
-# 2) and points to tls_directory_migrate.sh.
+# Function to set base_dir, the directory of the certificates and keys
 set_base_dir() {
   base_dir="$HOME/tls"
-  if [[ ! -e "$base_dir" && -d "$HOME/ssl" ]]; then
-    print_error "The old directory $HOME/ssl is no longer used. Run tls_directory_migrate.sh to move it to $HOME/tls."
-    exit "${1:-2}"
-  fi
 }
 
 # Function to change to $HOME. Configuration files that were copied to
