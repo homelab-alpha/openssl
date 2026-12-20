@@ -22,6 +22,16 @@
 OpenSSL configuration files and helper scripts to generate self-signed
 certificates for a homelab.
 
+> [!NOTE]
+>
+> **Post-quantum version in development.** Version 1.0.0 moves every key to
+> post-quantum ML-DSA (FIPS 204). It is developed and tested on the branch
+> [`dev/v1.0.0/ml-dsa-migration`](https://github.com/homelab-alpha/openssl/tree/dev/v1.0.0/ml-dsa-migration),
+> and it is not released yet: devices and browsers from Apple, Google, and
+> Microsoft do not fully support ML-DSA certificates; broad support is expected
+> in 2027. The scripts on this `main` branch keep using ECDSA and RSA. The
+> [dev docs](https://homelab-alpha.nl/openssl/dev/) describe the new version.
+
 <details>
   <summary>Table of Contents (click to expand)</summary>
   <p>
@@ -145,7 +155,9 @@ More documentation is on the
 > **Status:** Maintained
 >
 > The repository is maintained and updated through pull requests and automated
-> dependency updates. Planned work is listed in [ROADMAP.md](./ROADMAP.md).
+> dependency updates. Version 1.0.0 with post-quantum ML-DSA keys is ready on
+> the branch `dev/v1.0.0/ml-dsa-migration` and waits for client support
+> (expected in 2027). Planned work is listed in [ROADMAP.md](./ROADMAP.md).
 
 ## Getting Started
 
