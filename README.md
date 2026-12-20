@@ -22,6 +22,17 @@
 OpenSSL configuration files and helper scripts to generate self-signed
 certificates for a homelab.
 
+> [!WARNING]
+>
+> **Development branch, not released.** This is the branch
+> `dev/v1.0.0/ml-dsa-migration`: version 1.0.0 moves every key to post-quantum
+> ML-DSA (FIPS 204) and needs OpenSSL 3.5 or newer. Devices and browsers from
+> Apple, Google, and Microsoft do not fully support ML-DSA certificates yet;
+> broad support is expected in 2027. Version 1.0.0 is released when the clients
+> are ready. Until then, use the released scripts on the
+> [`main` branch](https://github.com/homelab-alpha/openssl/tree/main). The
+> [dev docs](https://homelab-alpha.nl/openssl/dev/) describe this branch.
+
 <details>
   <summary>Table of Contents (click to expand)</summary>
   <p>
@@ -144,9 +155,12 @@ More documentation is on the
 
 > [!NOTE]
 >
-> **Status:** Maintained
+> **Status:** In development (version 1.0.0, not released)
 >
-> The repository is maintained and updated through pull requests and automated
+> This branch holds the ML-DSA version of the scripts. It is tested, and it is
+> released when devices and browsers from Apple, Google, and Microsoft support
+> ML-DSA certificates (expected in 2027). The `main` branch keeps the released
+> ECDSA and RSA scripts and is maintained through pull requests and automated
 > dependency updates. Planned work is listed in [ROADMAP.md](./ROADMAP.md).
 
 ## Getting Started
@@ -327,9 +341,10 @@ sets:
 
 Good to know:
 
-- A client must support ML-DSA signatures to accept these certificates. Support
-  in browsers, operating systems, and tools is still growing, so check the
-  clients that you use. Older clients refuse the connection.
+- A client must support ML-DSA signatures to accept these certificates. Devices
+  and browsers from Apple, Google, and Microsoft do not fully support them yet;
+  broad support is expected in 2027. Check the clients that you use: a client
+  without support refuses the connection.
 - HAProxy, nginx, and other servers need a build with OpenSSL 3.5 or newer to
   serve an ML-DSA certificate.
 - The certificates protect the authentication. The key exchange of a TLS

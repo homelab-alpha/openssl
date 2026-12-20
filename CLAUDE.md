@@ -100,9 +100,16 @@ the other linters. For one file, `npx prettier --write <file>` uses the same
   changes, change the folder by hand with placeholders.
 - `tls_dotfiles_installer.sh` only adds the aliases to `~/.bashrc`. It does not
   remove or change any other file.
-- The documentation site shows the scripts (repository `homelab-alpha/docs`,
-  folder `content/docs/openssl/script-information/`). Keep the pages in line
-  with the scripts.
+- The documentation site shows the scripts (repository `homelab-alpha/docs`).
+  The scripts of this development branch are on the dev pages in
+  `content/<language>/docs/openssl/dev/script-information/` (English and Dutch);
+  the released scripts of `main` are in
+  `content/<language>/docs/openssl/script-information/`. Keep the dev pages in
+  line with the scripts of this branch.
+- This branch (`dev/v1.0.0/ml-dsa-migration`) is not released: the release waits
+  until devices and browsers from Apple, Google, and Microsoft support ML-DSA
+  certificates (expected in 2027). Keep it up to date with `main` by merging
+  `main` into it.
 
 ## Repository conventions
 
