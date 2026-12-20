@@ -47,7 +47,10 @@ The following items are under consideration but not yet scheduled for a specific
 milestone. Community feedback on priority is welcome via
 [GitHub Discussions](https://github.com/homelab-alpha/openssl/discussions/categories/feature-request).
 
-- No items are planned at the moment.
+- **Version 1.0.0: post-quantum ML-DSA keys.** Developed and tested on the
+  branch `dev/v1.0.0/ml-dsa-migration`. The release waits until devices and
+  browsers from Apple, Google, and Microsoft support ML-DSA certificates
+  (expected in 2027).
 
 ## Out of Scope
 
