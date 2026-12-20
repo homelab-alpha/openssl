@@ -104,6 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - chore(workflow): sync release and changelog [57bdf76](https://github.com/homelab-alpha/openssl/commit/57bdf7616db428d28814cdabed53e2067524f1ac) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: describe the ML-DSA keys and version 1.0.0 [693d1a0](https://github.com/homelab-alpha/openssl/commit/693d1a0bb5d5c580ad3f84cb820389a5b1954f9d) by [@homelab-alpha](https://github.com/homelab-alpha)
 - ci(workflows): run checks on dev branches [4b8d51e](https://github.com/homelab-alpha/openssl/commit/4b8d51eb1e4b1981f95d282c7e60a8edd3aad6ee) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: describe the status of the dev branch [2dce6f9](https://github.com/homelab-alpha/openssl/commit/2dce6f94b3472495cadce4b7faf0643b1c86d1e2) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
