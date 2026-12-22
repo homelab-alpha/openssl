@@ -97,6 +97,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - chore(workflow): sync release and changelog [57bdf76](https://github.com/homelab-alpha/openssl/commit/57bdf7616db428d28814cdabed53e2067524f1ac) by [@homelab-alpha](https://github.com/homelab-alpha)
 - ci(workflows): run checks on dev branches [4b8d51e](https://github.com/homelab-alpha/openssl/commit/4b8d51eb1e4b1981f95d282c7e60a8edd3aad6ee) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: announce the ML-DSA version in the README [25d426f](https://github.com/homelab-alpha/openssl/commit/25d426fa1c04cbdc1b882b904bf90ee1ef732b52) by [@homelab-alpha](https://github.com/homelab-alpha)
+- build(node): move dev tooling to Node.js 26 LTS [01307c5](https://github.com/homelab-alpha/openssl/commit/01307c5b98249fbfe409a62c47ba6daae6689e79) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
@@ -122,6 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(workflow): do not draft Renovate PRs [b8fbe70](https://github.com/homelab-alpha/openssl/commit/b8fbe70de1674ddf9733461bcf1d75c90e6b8563) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(renovate): remove invalid security rule that disabled grouping [1c04e39](https://github.com/homelab-alpha/openssl/commit/1c04e398661779d0c1d10594da5c52afc46f3278) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(renovate): label all updates in a group [1e5639d](https://github.com/homelab-alpha/openssl/commit/1e5639d2f33082a5784ee6a20e19d1be7c2c1ac2) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(renovate): prevent broken npm lockfiles [abea865](https://github.com/homelab-alpha/openssl/commit/abea865786c42e96246358544aaffb34b6b98284) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
