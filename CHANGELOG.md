@@ -98,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - ci(workflows): run checks on dev branches [4b8d51e](https://github.com/homelab-alpha/openssl/commit/4b8d51eb1e4b1981f95d282c7e60a8edd3aad6ee) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: announce the ML-DSA version in the README [25d426f](https://github.com/homelab-alpha/openssl/commit/25d426fa1c04cbdc1b882b904bf90ee1ef732b52) by [@homelab-alpha](https://github.com/homelab-alpha)
 - build(node): move dev tooling to Node.js 26 LTS [01307c5](https://github.com/homelab-alpha/openssl/commit/01307c5b98249fbfe409a62c47ba6daae6689e79) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: sync documentation with the code [f6fc15c](https://github.com/homelab-alpha/openssl/commit/f6fc15cfc96542c7dfff5f810cef01f263d77fc5) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs(policies): correct the workflow policy [462e1b9](https://github.com/homelab-alpha/openssl/commit/462e1b9fe39601bfe1e6925de3648bb7af51ccc1) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
