@@ -1,7 +1,7 @@
 # Tests
 
 - **Policy ID:** ENG-TEST-001
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -50,8 +50,9 @@ is expected to include appropriate test coverage.
 
 ## Test Location
 
-All tests live in the `tests/` directory at the root of the repository. Create
-the directory when the project gets its first tests.
+All tests live in the `tests/` directory at the root of the repository. The
+repository has an integration test, `tests/integration/smoke_test.sh`. Create
+the other folders when the project gets its first tests of that kind.
 
 ```treeview
 tests/
@@ -138,29 +139,15 @@ def test_save_writes_record_to_output_directory(tmp_path):
 
 ## Running Tests
 
-> [!NOTE]
->
-> Specific test commands will be documented here as the testing framework is
-> established. The section below outlines the expected conventions.
-
-Tests should be runnable with a single command from the root of the repository.
-The exact command depends on the language and framework chosen for the project.
-
-**Expected pattern:**
+Run the integration test from the root of the repository. It runs the whole flow
+in a temporary home directory and never touches your own `~/tls`:
 
 ```bash
-# Run all tests
-<test-runner> tests/
-
-# Run only unit tests
-<test-runner> tests/unit/
-
-# Run only integration tests
-<test-runner> tests/integration/
-
-# Run a specific test file
-<test-runner> tests/unit/parser.test.<ext>
+bash tests/integration/smoke_test.sh
 ```
+
+The Test Scripts workflow (`test_scripts.yml`) runs the same command on every
+pull request to `main` or a `dev/**` branch.
 
 All tests must pass locally before submitting a pull request. Do not rely on CI
 to catch test failures that could have been caught locally.
@@ -231,6 +218,7 @@ For more details on the linting setup, see
 
 ## Revision History
 
-| Version | Date       | Author        | Changes          |
-| :------ | :--------- | :------------ | :--------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release. |
+| Version | Date       | Author        | Changes                            |
+| :------ | :--------- | :------------ | :--------------------------------- |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                   |
+| 1.1.0   | 2026-12-24 | Homelab-Alpha | Integration test and test command. |

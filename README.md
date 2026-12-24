@@ -479,9 +479,9 @@ openssl-revoke --crl-only                                 # only generate a new 
 ```
 
 The reason is one of `unspecified` (default), `keyCompromise`,
-`affiliationChanged`, `superseded`, and `cessationOfOperation`. The script saves
-a copy of `index.txt` in `~/tls/archive/_database/` before it changes the
-database.
+`affiliationChanged`, `superseded`, and `cessationOfOperation`; with
+`--authority` also `caCompromise`. The script saves a copy of `index.txt` in
+`~/tls/archive/_database/` before it changes the database.
 
 Good to know:
 
@@ -613,7 +613,8 @@ openssl/
 │   │   ├── .powershell-psscriptanalyzer.psd1   # PowerShell static analysis rules
 │   │   ├── .textlintrc                         # Text/grammar linting configuration
 │   │   ├── .yaml-lint.yml                      # YAML linting rules
-│   │   └── actionlint.yml                      # GitHub Actions workflow linting rules
+│   │   ├── actionlint.yml                      # GitHub Actions workflow linting rules
+│   │   └── zizmor.yml                          # GitHub Actions workflow security rules
 │   ├── policies/                               # Internal policies and documentation
 │   │   ├── ai_contribution_policy.md           # AI contribution policy (ENG-AI-001)
 │   │   ├── github_actions.md                   # Workflow standards (ENG-CI-001)
@@ -640,6 +641,7 @@ openssl/
 │   │   ├── issues.yml                          # Issue automation
 │   │   ├── lint_pull_request.yml               # npm linting for pull requests
 │   │   ├── lint_repository.yml                 # Super Linter
+│   │   ├── manage_workflows.yml                # Switches the other workflows on or off
 │   │   ├── merge_conflicts.yml                 # Merge conflict detection
 │   │   ├── milestone_manager.yml               # Milestone automation
 │   │   ├── pull_request.yml                    # Pull request automation
@@ -658,6 +660,7 @@ openssl/
 ├── dotfiles/                                   # Bash aliases for the scripts
 │   └── .bash_aliases                           # Aliases for the TLS scripts
 ├── examples/                                   # Example scripts and usage demonstrations
+│   ├── README.md                               # Explains the examples
 │   ├── hooks.d/                                # Example hooks for the renewal script
 │   │   └── reload_haproxy.sh                   # Example hook that reloads HAProxy (disabled by default)
 │   └── tls-directory-structure/                # Example directory structure for certificate management (71 files)
@@ -684,7 +687,7 @@ openssl/
 │   ├── renew_ssl_certificates.sh               # Deprecated: starts renew_tls_certificates.sh
 │   ├── renew_tls_certificates.sh               # Renews server and client certificates before they expire
 │   ├── revoke_ssl_certificates.sh              # Deprecated: starts revoke_tls_certificates.sh
-│   ├── revoke_tls_certificates.sh              # Revokes a server or client certificate and generates a CRL
+│   ├── revoke_tls_certificates.sh              # Revokes a certificate or an authority and generates a CRL
 │   ├── ssl_certificate_status.sh               # Deprecated: starts tls_certificate_status.sh
 │   ├── ssl_directory_setup.sh                  # Deprecated: starts tls_directory_setup.sh
 │   ├── ssl_dotfiles_installer.sh               # Deprecated: starts tls_dotfiles_installer.sh
@@ -741,6 +744,7 @@ on push, pull request, and scheduled triggers.
 | `issues.yml`                         | Issue events, manual         | Automates issue labeling and triage                           |
 | `lint_pull_request.yml`              | PR, manual                   | Runs `npm run lint` on the changed files                      |
 | `lint_repository.yml`                | Push to `main`, manual       | Runs Super Linter across the codebase                         |
+| `manage_workflows.yml`               | Manual                       | Switches the other workflows on or off, one checkbox each     |
 | `merge_conflicts.yml`                | Push, PR                     | Detects merge conflicts in open pull requests                 |
 | `milestone_manager.yml`              | Manual                       | Automates milestone creation and lifecycle                    |
 | `pull_request.yml`                   | PR events, reviews, manual   | Pull request automation and validation                        |
@@ -781,27 +785,26 @@ uses Prettier, textlint, and a merge conflict marker check with the
 configuration files below. Pushes to `main` run
 [Super Linter](https://github.com/super-linter/super-linter), configured through
 `.github/super_linter.env`. The following linters are enabled: Bash, Bash Exec,
-Checkov, ENV, GitHub Actions (actionlint), Gitleaks, Git merge conflict markers,
-JSON (Prettier), Markdown (Prettier), Natural Language (textlint), Pre-commit,
-Renovate, and YAML (Prettier).
+Checkov, ENV, GitHub Actions (actionlint and zizmor), Gitleaks, Git merge
+conflict markers, JSON (Prettier), Markdown (Prettier), Natural Language
+(textlint), Pre-commit, Renovate, and YAML (Prettier).
 
 Super Linter reads its configuration files from `.github/linters/`: the rules
-for Checkov, Gitleaks, textlint, actionlint, and PowerShell. The same folder
-holds the rules for markdownlint and yamllint, which only the local pre-commit
-hooks use.
+for Checkov, Gitleaks, textlint, actionlint, zizmor, and PowerShell. The same
+folder holds the rules for markdownlint and yamllint, which only the local
+pre-commit hooks use.
 
 ### Dependency Management
 
 Dependency updates are managed by [Renovate](https://github.com/apps/renovate).
 The configuration in `.github/renovate.json` pins GitHub Actions to commit SHAs
 and npm packages to exact versions, pins container images and pre-commit hooks
-to digests or commit SHAs, opens a pull request for the newest release at once
-but waits until it is 3 days old before it can be merged, and prioritizes
-security updates. Renovate groups updates by kind, and all non-major npm updates
-arrive in one pull request, as do all non-major Docker Compose image updates.
-Nothing is automerged; a maintainer reviews every update. Pull Request
-Automation does not put the pull requests of Renovate back to draft. Renovate
-also keeps a dependency dashboard issue.
+to digests or commit SHAs, opens a pull request for the newest release that is
+at least 3 days old, and prioritizes security updates. Renovate groups updates
+by kind, and all non-major npm updates arrive in one pull request, as do all
+non-major Docker Compose image updates. Nothing is automerged; a maintainer
+reviews every update. Pull Request Automation does not put the pull requests of
+Renovate back to draft. Renovate also keeps a dependency dashboard issue.
 
 ## Policies and Standards
 

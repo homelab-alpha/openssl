@@ -1,7 +1,7 @@
 # Review Process
 
 - **Policy ID:** ENG-REVIEW-001
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -84,9 +84,10 @@ the pull request to communicate the delay and an estimated timeline.
 
 ### 1. Automated Checks
 
-Every pull request targeting `main` triggers the following automated checks. The
-full Super Linter (`lint_repository.yml`) runs on `main` after the merge and
-adds actionlint, zizmor, Gitleaks, Checkov, and the other linters:
+Every pull request targeting `main` or a `dev/**` branch triggers the following
+automated checks. The full Super Linter (`lint_repository.yml`) runs on `main`
+after the merge and adds actionlint, zizmor, Gitleaks, Checkov, and the other
+linters:
 
 | Check               | Workflow                | Purpose                                                                                              |
 | :------------------ | :---------------------- | :--------------------------------------------------------------------------------------------------- |
@@ -95,6 +96,7 @@ adds actionlint, zizmor, Gitleaks, Checkov, and the other linters:
 | Merge conflicts     | `merge_conflicts.yml`   | Labels a pull request that has a merge conflict                                                      |
 | Dependency review   | `dependency_review.yml` | Reviews the dependency changes of the pull request                                                   |
 | Code scanning       | `codeql.yml`            | CodeQL analysis of the changes                                                                       |
+| Script test         | `test_scripts.yml`      | Runs the integration test of the certificate scripts in a temporary home directory                   |
 | Concurrency control | The checks above        | Cancels duplicate lint, dependency review, and merge conflict runs for the same pull request         |
 
 A workflow that is switched off in the Actions settings does not run, and its
@@ -262,6 +264,7 @@ For the full conflict resolution process, see
 
 ## Revision History
 
-| Version | Date       | Author        | Changes          |
-| :------ | :--------- | :------------ | :--------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release. |
+| Version | Date       | Author        | Changes                                                                |
+| :------ | :--------- | :------------ | :--------------------------------------------------------------------- |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                                       |
+| 1.1.0   | 2026-12-24 | Homelab-Alpha | Add the script test and the `dev/**` branches to the automated checks. |
