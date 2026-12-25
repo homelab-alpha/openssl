@@ -1,7 +1,7 @@
 # Tests
 
 - **Policy ID:** ENG-TEST-001
-- **Version:** 1.1.0
+- **Version:** 1.1.1
 - **Status:** Active
 - **Effective Date:** 2026-10-29
 - **Owner:** Homelab-Alpha
@@ -193,7 +193,7 @@ pre-commit hooks run on your own computer:
 | Check                     | Tool                    | Scope                     | Runs on                 |
 | :------------------------ | :---------------------- | :------------------------ | :---------------------- |
 | Code style and formatting | Prettier                | JS, JSON, Markdown, YAML  | Pull requests, `main`   |
-| Grammar and terminology   | textlint                | `.md` and `.txt` files    | Pull requests, `main`   |
+| Terminology               | textlint                | `.md` and `.txt` files    | Pull requests, `main`   |
 | Merge conflict markers    | `lint.sh`, Super Linter | All files                 | Pull requests, `main`   |
 | Secret detection          | Gitleaks                | All files                 | `main`                  |
 | Infrastructure security   | Checkov                 | Workflow and config files | `main`                  |
@@ -218,7 +218,8 @@ For more details on the linting setup, see
 
 ## Revision History
 
-| Version | Date       | Author        | Changes                            |
-| :------ | :--------- | :------------ | :--------------------------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                   |
-| 1.1.0   | 2026-12-24 | Homelab-Alpha | Integration test and test command. |
+| Version | Date       | Author        | Changes                                          |
+| :------ | :--------- | :------------ | :----------------------------------------------- |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                 |
+| 1.1.0   | 2026-12-24 | Homelab-Alpha | Integration test and test command.               |
+| 1.1.1   | 2026-12-25 | Homelab-Alpha | Correct the scope of textlint: terminology only. |
