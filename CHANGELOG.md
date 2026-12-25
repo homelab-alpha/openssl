@@ -126,6 +126,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(renovate): remove invalid security rule that disabled grouping [1c04e39](https://github.com/homelab-alpha/openssl/commit/1c04e398661779d0c1d10594da5c52afc46f3278) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(renovate): label all updates in a group [1e5639d](https://github.com/homelab-alpha/openssl/commit/1e5639d2f33082a5784ee6a20e19d1be7c2c1ac2) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(renovate): prevent broken npm lockfiles [abea865](https://github.com/homelab-alpha/openssl/commit/abea865786c42e96246358544aaffb34b6b98284) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(workflows): keep open pull requests open [f70b86f](https://github.com/homelab-alpha/openssl/commit/f70b86fa20a16c980c9e173b88a0149a93e09e02) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(workflows): repair workflows and docs [02a0937](https://github.com/homelab-alpha/openssl/commit/02a0937f722bfec712cb0925edd1163aa1349e4a) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
