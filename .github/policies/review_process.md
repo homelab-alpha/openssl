@@ -266,7 +266,8 @@ For the full conflict resolution process, see
 
 ## Revision History
 
-| Version | Date       | Author        | Changes                                                                |
-| :------ | :--------- | :------------ | :--------------------------------------------------------------------- |
-| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                                       |
-| 1.1.0   | 2026-12-24 | Homelab-Alpha | Add the script test and the `dev/**` branches to the automated checks. |
+| Version | Date       | Author        | Changes                                                                              |
+| :------ | :--------- | :------------ | :----------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-10-29 | Homelab-Alpha | Initial release.                                                                     |
+| 1.1.0   | 2026-12-24 | Homelab-Alpha | Add the script test and the `dev/**` branches to the automated checks.               |
+| 1.2.0   | 2026-12-25 | Homelab-Alpha | Correct the inactivity period, the merge conflict check, and the Super Linter scope. |
