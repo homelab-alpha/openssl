@@ -2,8 +2,8 @@
 
 # Script Name: common.sh
 # Author: GJS (homelab-alpha)
-# Date: 2026-12-19T10:00:00+01:00
-# Version: 2.0.0
+# Date: 2026-12-26T12:30:00+00:00
+# Version: 2.0.1
 
 # Description:
 # Shared functions for the scripts in this repository. This file is not a
@@ -52,10 +52,11 @@ print_section_header() {
 
 # Function to show the usage of the calling script. It prints the header lines
 # from "# Usage:" up to the first line that matches the pattern in $1 (the
-# default is the first empty line). That last line is not printed.
+# default is the first empty line). That last line is not printed, and neither
+# is anything after it, also when a function has a "# Usage:" line of its own.
 show_usage() {
   local until="${1:-^\$}"
-  sed -n "/^# Usage:/,/${until}/p" "$0" | sed '$d' | sed 's/^# \{0,1\}//'
+  sed -n '/^# Usage:/,$p' "$0" | sed "/${until}/,\$d" | sed 's/^# \{0,1\}//'
 }
 
 # Function to stop when OpenSSL is not installed, or when it cannot create
