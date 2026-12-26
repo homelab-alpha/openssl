@@ -502,6 +502,15 @@ expect 0 "verify after the migration" bash "$scripts_dir/verify_tls_certificates
 expect 2 "migration rejects an unknown option" bash "$scripts_dir/tls_directory_migrate.sh" --unknown
 export HOME="$first_home"
 
+echo "=== Help ==="
+# The help is the header of the script. It must not show code of the script.
+for script in certificate-authority/trusted_id.sh certificate-authority/root_ca.sh \
+  intermediate-certificate-authority/ca.sh certificate/cert.sh \
+  tls_directory_setup.sh verify_tls_certificates.sh; do
+  expect 0 "$script shows its help" bash "$scripts_dir/$script" --help
+  check "$script shows only its header" test "$(grep -c '^Usage:' "$log")" = "1"
+done
+
 echo "=== Empty input ==="
 expect 2 "certificate script reports an empty FQDN" bash -c "bash '$scripts_dir/certificate/cert_ecdsa_client.sh' </dev/null"
 expect 2 "verify reports an empty name" bash -c "bash '$scripts_dir/verify_tls_certificates.sh' </dev/null"
