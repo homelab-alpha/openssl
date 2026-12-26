@@ -535,6 +535,15 @@ expect 2 "renewal reports a missing value" bash "$scripts_dir/renew_tls_certific
 expect 3 "status reports a missing value" bash "$scripts_dir/tls_certificate_status.sh" --warn-days
 expect 2 "revocation reports a missing value" bash "$scripts_dir/revoke_tls_certificates.sh" --reason
 
+echo "=== Help ==="
+# The help is the header of the script. It must not show code of the script.
+for script in certificate-authority/trusted_id.sh certificate-authority/root_ca.sh \
+  intermediate-certificate-authority/ca.sh certificate/cert.sh \
+  tls_directory_setup.sh verify_tls_certificates.sh; do
+  expect 0 "$script shows its help" bash "$scripts_dir/$script" --help
+  check "$script shows only its header" test "$(grep -c '^Usage:' "$log")" = "1"
+done
+
 echo "=== Installer ==="
 expect 0 "installer shows its help" bash "$scripts_dir/tls_dotfiles_installer.sh" --help
 check "installer help changes nothing" test ! -s "$HOME/.bashrc"
