@@ -100,6 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - build(node): move dev tooling to Node.js 26 LTS [01307c5](https://github.com/homelab-alpha/openssl/commit/01307c5b98249fbfe409a62c47ba6daae6689e79) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs: sync documentation with the code [f6fc15c](https://github.com/homelab-alpha/openssl/commit/f6fc15cfc96542c7dfff5f810cef01f263d77fc5) by [@homelab-alpha](https://github.com/homelab-alpha)
 - docs(policies): correct the workflow policy [462e1b9](https://github.com/homelab-alpha/openssl/commit/462e1b9fe39601bfe1e6925de3648bb7af51ccc1) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: correct outdated documentation [41e0cec](https://github.com/homelab-alpha/openssl/commit/41e0cecaeb7cf794975af85ab23da38c4bfa1d14) by [@homelab-alpha](https://github.com/homelab-alpha)
+- docs: correct the remaining references [100ae6a](https://github.com/homelab-alpha/openssl/commit/100ae6af366151ce144cf7eeb0044b07864bc87a) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Deprecated
 
@@ -128,6 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(renovate): prevent broken npm lockfiles [abea865](https://github.com/homelab-alpha/openssl/commit/abea865786c42e96246358544aaffb34b6b98284) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(workflows): keep open pull requests open [f70b86f](https://github.com/homelab-alpha/openssl/commit/f70b86fa20a16c980c9e173b88a0149a93e09e02) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(workflows): repair workflows and docs [02a0937](https://github.com/homelab-alpha/openssl/commit/02a0937f722bfec712cb0925edd1163aa1349e4a) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(workflows): support pull requests from forks [f3ce3de](https://github.com/homelab-alpha/openssl/commit/f3ce3de67713db653a3161c0637885c6543402e0) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(scripts): show only the header with --help [aa529b9](https://github.com/homelab-alpha/openssl/commit/aa529b9a076d0cf16bb3273c0c0f9cc785a7ec12) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
