@@ -132,6 +132,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fix(workflows): repair workflows and docs [02a0937](https://github.com/homelab-alpha/openssl/commit/02a0937f722bfec712cb0925edd1163aa1349e4a) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(workflows): support pull requests from forks [f3ce3de](https://github.com/homelab-alpha/openssl/commit/f3ce3de67713db653a3161c0637885c6543402e0) by [@homelab-alpha](https://github.com/homelab-alpha)
 - fix(scripts): show only the header with --help [aa529b9](https://github.com/homelab-alpha/openssl/commit/aa529b9a076d0cf16bb3273c0c0f9cc785a7ec12) by [@homelab-alpha](https://github.com/homelab-alpha)
+- fix(deps): update js-yaml and Renovate config [7d1001b](https://github.com/homelab-alpha/openssl/commit/7d1001b99e382a10067da0c49c18f5879fb701a7) by [@homelab-alpha](https://github.com/homelab-alpha)
 
 ### Security
 
